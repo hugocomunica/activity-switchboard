@@ -34,7 +34,7 @@ En los Macs con dos ventiladores, una sola barra mueve los dos. Si la pruebas en
 
 ## Instalar
 
-1. Descarga el `.dmg` de la [última versión](https://github.com/hugocomunica/centralita-de-actividad/releases/latest).
+1. Descarga el `.dmg` de la [última versión](https://github.com/hugocomunica/activity-switchboard/releases/latest).
 2. Ábrelo y arrastra la app a Aplicaciones.
 3. Abre la app. macOS la bloqueará la primera vez, porque no está notarizada por Apple (hace falta una cuenta de desarrollador de pago).
 4. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja y pulsa **Abrir igualmente**. Solo hace falta una vez.
@@ -46,8 +46,8 @@ La app está en la barra de menús, no en el Dock. Fuera del español se llama *
 Hacen falta las Command Line Tools de Xcode (`xcode-select --install`). No hace falta Xcode.
 
 ```bash
-git clone https://github.com/hugocomunica/centralita-de-actividad.git
-cd centralita-de-actividad
+git clone https://github.com/hugocomunica/activity-switchboard.git
+cd activity-switchboard
 ./build.sh
 open "Activity Switchboard.app"
 ```

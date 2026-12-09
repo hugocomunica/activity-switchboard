@@ -34,7 +34,7 @@ On Macs with two fans, one slider moves both. If you try it on another model, pl
 
 ## Install
 
-1. Download the `.dmg` from the [latest release](https://github.com/hugocomunica/centralita-de-actividad/releases/latest).
+1. Download the `.dmg` from the [latest release](https://github.com/hugocomunica/activity-switchboard/releases/latest).
 2. Open it and drag **Activity Switchboard** to Applications.
 3. Open the app. macOS will block it the first time, because it is not notarized by Apple (that requires a paid developer account).
 4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
@@ -46,8 +46,8 @@ The app lives in the menu bar, not in the Dock. If you prefer not to trust a dow
 You need the Xcode Command Line Tools (`xcode-select --install`). Xcode is not required.
 
 ```bash
-git clone https://github.com/hugocomunica/centralita-de-actividad.git
-cd centralita-de-actividad
+git clone https://github.com/hugocomunica/activity-switchboard.git
+cd activity-switchboard
 ./build.sh
 open "Activity Switchboard.app"
 ```
