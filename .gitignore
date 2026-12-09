@@ -1,0 +1,6 @@
+.build/
+*.app/
+.DS_Store
+.claude/
+# Notas internas de trabajo
+HANDOFF.md

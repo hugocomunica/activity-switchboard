@@ -1,0 +1,37 @@
+#!/bin/zsh
+# Compila la app y crea "Centralita de Actividad.app" en esta carpeta.
+set -e
+cd "$(dirname "$0")"
+swift build -c release --arch arm64
+BIN="$(swift build -c release --arch arm64 --show-bin-path)"
+APP="Centralita de Actividad.app"
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN/CentralitaActividad" "$APP/Contents/MacOS/"
+cp -R Recursos/*.lproj "$APP/Contents/Resources/"     # idiomas: macOS elige el del sistema
+strip -x "$APP/Contents/MacOS/CentralitaActividad" 2>/dev/null || true
+# Componente del ventilador: la app lo instala solo si se elige el modo Manual.
+cp "$BIN/CentralitaVentilador" Recursos/ventilador.sh "$APP/Contents/Resources/"
+strip -x "$APP/Contents/Resources/CentralitaVentilador" 2>/dev/null || true
+codesign --force --sign - -i app.centralita.ventilador "$APP/Contents/Resources/CentralitaVentilador"
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleName</key><string>Centralita de Actividad</string>
+  <key>CFBundleDisplayName</key><string>Centralita de Actividad</string>
+  <key>CFBundleIdentifier</key><string>app.centralita.actividad</string>
+  <key>CFBundleExecutable</key><string>CentralitaActividad</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.4</string>
+  <key>CFBundleVersion</key><string>4</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+codesign --force --sign - "$APP"
+echo "Lista: $(pwd)/$APP ($(du -sh "$APP" | cut -f1))"
