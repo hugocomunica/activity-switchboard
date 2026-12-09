@@ -2,18 +2,18 @@
 import PackageDescription
 
 let package = Package(
-    name: "CentralitaActividad",
+    name: "ActivitySwitchboard",
     platforms: [.macOS(.v13)],
     targets: [
-        // Componente de administrador para el ventilador (C puro, unos 50 KB).
+        // Privileged helper for the fan (plain C, about 50 KB).
         .executableTarget(
-            name: "CentralitaVentilador",
-            path: "Sources/CentralitaVentilador",
+            name: "FanHelper",
+            path: "Sources/FanHelper",
             linkerSettings: [.linkedFramework("IOKit")]
         ),
         .executableTarget(
-            name: "CentralitaActividad",
-            path: "Sources/CentralitaActividad",
+            name: "ActivitySwitchboard",
+            path: "Sources/ActivitySwitchboard",
             swiftSettings: [.unsafeFlags(["-Osize"])]
         )
     ]

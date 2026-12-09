@@ -1,14 +1,14 @@
 <img src="docs/icon.png" width="128" alt="">
 
-# Centralita de Actividad
+# Activity Switchboard
 
 **English** · [Español](README.es.md)
 
 A very light system monitor for the macOS menu bar, for Macs with Apple silicon. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
 
-![The Monitor and Fan tabs](docs/screenshot-en.png)
+![The Monitor, Apps and Fan tabs](docs/screenshot-en.png)
 
-*Process names in the screenshot are sample data.*
+*App names and fan readings in the screenshot are sample data.*
 
 ## Features
 
@@ -32,7 +32,16 @@ Requires Apple silicon and macOS 13 or later. Intel Macs are not supported.
 
 On Macs with two fans, one slider moves both. If you try it on another model, please open an issue and say how it went.
 
-## Build and run
+## Install
+
+1. Download the `.dmg` from the [latest release](https://github.com/hugocomunica/centralita-de-actividad/releases/latest).
+2. Open it and drag **Activity Switchboard** to Applications.
+3. Open the app. macOS will block it the first time, because it is not notarized by Apple (that requires a paid developer account).
+4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
+
+The app lives in the menu bar, not in the Dock. If you prefer not to trust a download, build it yourself:
+
+## Build from source
 
 You need the Xcode Command Line Tools (`xcode-select --install`). Xcode is not required.
 
@@ -40,16 +49,16 @@ You need the Xcode Command Line Tools (`xcode-select --install`). Xcode is not r
 git clone https://github.com/hugocomunica/centralita-de-actividad.git
 cd centralita-de-actividad
 ./build.sh
-open "Centralita de Actividad.app"
+open "Activity Switchboard.app"
 ```
 
-To keep it, move the app to your Applications folder and turn on "Open at login" in the gear menu.
+To start it with your Mac, move it to Applications and turn on "Open at login" in the gear menu.
 
 ## About the fan control
 
 > **Use it at your own risk.** A fan set too slow lets the chip run hotter.
 
-Reading the speed needs no permission. Changing it does, so the first time you choose Manual the app offers to install a small component that runs as root ([`main.c`](Sources/CentralitaVentilador/main.c), installed by [`ventilador.sh`](Recursos/ventilador.sh)). macOS asks for your password; the app never sees it. You can remove the component from the gear menu.
+Reading the speed needs no permission. Changing it does, so the first time you choose Manual the app offers to install a small component that runs as root ([`main.c`](Sources/FanHelper/main.c), installed by [`fan-helper.sh`](Resources/fan-helper.sh)). macOS asks for your password; the app never sees it. You can remove the component from the gear menu.
 
 The component only accepts fan commands, and only from the user who installed it. It goes back to automatic when:
 
@@ -59,7 +68,7 @@ The component only accepts fan commands, and only from the user who installed it
 
 ## Translations
 
-Texts are in `Recursos/<language>.lproj/Localizable.strings`. The Spanish text is the key. To add a language, copy `en.lproj`, translate the right-hand side and run `./build.sh`. The translations were made with AI, so corrections are welcome.
+Texts are in `Resources/<language>.lproj/Localizable.strings`. The English text is the key. To add a language, copy `en.lproj`, translate the right-hand side and run `./build.sh`. The translations were made with AI, so corrections are welcome.
 
 ## Credits
 

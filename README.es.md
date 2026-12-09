@@ -6,9 +6,9 @@
 
 Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
 
-![Las pestañas Monitor y Ventilador](docs/screenshot-es.png)
+![Las pestañas Monitor, Apps y Ventilador](docs/screenshot-es.png)
 
-*Los nombres de procesos de la captura son de ejemplo.*
+*Los nombres de las apps y las lecturas del ventilador de la captura son de ejemplo.*
 
 ## Qué hace
 
@@ -32,7 +32,16 @@ Necesita un chip de Apple y macOS 13 o posterior. No funciona en Macs con Intel.
 
 En los Macs con dos ventiladores, una sola barra mueve los dos. Si la pruebas en otro modelo, abre un issue y cuenta qué tal.
 
-## Compilar y abrir
+## Instalar
+
+1. Descarga el `.dmg` de la [última versión](https://github.com/hugocomunica/centralita-de-actividad/releases/latest).
+2. Ábrelo y arrastra la app a Aplicaciones.
+3. Abre la app. macOS la bloqueará la primera vez, porque no está notarizada por Apple (hace falta una cuenta de desarrollador de pago).
+4. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja y pulsa **Abrir igualmente**. Solo hace falta una vez.
+
+La app está en la barra de menús, no en el Dock. Fuera del español se llama **Activity Switchboard**. Si prefieres no fiarte de una descarga, compílala tú:
+
+## Compilar desde el código
 
 Hacen falta las Command Line Tools de Xcode (`xcode-select --install`). No hace falta Xcode.
 
@@ -40,16 +49,16 @@ Hacen falta las Command Line Tools de Xcode (`xcode-select --install`). No hace 
 git clone https://github.com/hugocomunica/centralita-de-actividad.git
 cd centralita-de-actividad
 ./build.sh
-open "Centralita de Actividad.app"
+open "Activity Switchboard.app"
 ```
 
-Para dejarla instalada, mueve la app a Aplicaciones y activa "Abrir al iniciar sesión" desde el engranaje.
+Para que se abra con el Mac, muévela a Aplicaciones y activa "Abrir al iniciar sesión" desde el engranaje.
 
 ## Sobre el control del ventilador
 
 > **Úsalo bajo tu responsabilidad.** Con el ventilador demasiado lento, el chip se calienta más.
 
-Leer la velocidad no necesita permisos. Cambiarla sí, así que la primera vez que eliges Manual la app ofrece instalar un pequeño componente que funciona como root ([`main.c`](Sources/CentralitaVentilador/main.c), lo instala [`ventilador.sh`](Recursos/ventilador.sh)). La contraseña la pide macOS y la app nunca la ve. El componente se quita desde el engranaje.
+Leer la velocidad no necesita permisos. Cambiarla sí, así que la primera vez que eliges Manual la app ofrece instalar un pequeño componente que funciona como root ([`main.c`](Sources/FanHelper/main.c), lo instala [`fan-helper.sh`](Resources/fan-helper.sh)). La contraseña la pide macOS y la app nunca la ve. El componente se quita desde el engranaje.
 
 Solo acepta órdenes del ventilador, y solo del usuario que lo instaló. Vuelve a automático cuando:
 
@@ -61,7 +70,7 @@ Si cambias `main.c`, sube `VERSION` ahí y `version` en `Fan.swift` para que la 
 
 ## Traducciones
 
-Los textos están en `Recursos/<idioma>.lproj/Localizable.strings` y la clave es el texto en español. Para añadir un idioma, copia `en.lproj`, traduce la parte derecha y ejecuta `./build.sh`. Las traducciones están hechas con IA, así que las correcciones son bienvenidas.
+Los textos están en `Resources/<idioma>.lproj/Localizable.strings` y la clave es el texto en inglés. Para añadir un idioma, copia `en.lproj`, traduce la parte derecha y ejecuta `./build.sh`. Las traducciones están hechas con IA, así que las correcciones son bienvenidas.
 
 ## Autoría
 
