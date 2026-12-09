@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="128" alt="">
+
 # Centralita de Actividad
 
 **English** · [Español](README.es.md)
