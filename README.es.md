@@ -10,6 +10,11 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 *Los nombres de las apps y las lecturas del ventilador de la captura son de ejemplo.*
 
+<p align="center">
+  <a href="https://github.com/hugocomunica/activity-switchboard/blob/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Demostración corta: la barra de menús, las pestañas Monitor y Apps y la barra del ventilador"></a><br>
+  <a href="https://github.com/hugocomunica/activity-switchboard/blob/main/docs/promo.mp4">Ver el vídeo con sonido (25 s, en inglés)</a>
+</p>
+
 ## Qué hace
 
 - **Barra de menús:** barras de CPU por núcleo, RAM y temperatura del chip.
