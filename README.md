@@ -11,8 +11,8 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon.
 *App names and fan readings in the screenshot are sample data.*
 
 <p align="center">
-  <a href="https://github.com/hugocomunica/activity-switchboard/blob/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Short demo: the menu bar label, the Monitor and Apps tabs and the fan slider"></a><br>
-  <a href="https://github.com/hugocomunica/activity-switchboard/blob/main/docs/promo.mp4">Watch the video with sound (25 s)</a>
+  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Short demo: the menu bar label, the Monitor and Apps tabs and the fan slider"></a><br>
+  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4">Download the video with sound (25 s)</a>
 </p>
 
 ## Features
