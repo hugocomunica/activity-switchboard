@@ -8,7 +8,9 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 ![Las pestañas Monitor, Apps y Ventilador](docs/screenshot-es.png)
 
-*Los nombres de las apps y las lecturas del ventilador de la captura son de ejemplo.*
+<p align="center"><img src="docs/several-fans-es.png" width="440" alt="Dos ventiladores con una velocidad distinta para cada uno"></p>
+
+*En los Macs con varios ventiladores puedes poner una velocidad para todos o una para cada uno (experimental: solo probado en simulación). Los nombres de las apps y las lecturas del ventilador de las capturas son de ejemplo.*
 
 <p align="center">
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Demostración corta: la barra de menús, las pestañas Monitor y Apps y la barra del ventilador"></a><br>

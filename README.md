@@ -8,7 +8,9 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon.
 
 ![The Monitor, Apps and Fan tabs](docs/screenshot-en.png)
 
-*App names and fan readings in the screenshot are sample data.*
+<p align="center"><img src="docs/several-fans-en.png" width="440" alt="Two fans with a different speed for each"></p>
+
+*On Macs with several fans you can set one speed for all or one for each (experimental: only tested in simulation). App names and fan readings in the screenshots are sample data.*
 
 <p align="center">
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Short demo: the menu bar label, the Monitor and Apps tabs and the fan slider"></a><br>
