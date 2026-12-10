@@ -1,0 +1,32 @@
+name: It works (or not) on my Mac
+description: Tell us how the app behaves on your Mac model
+title: "[Mac report] "
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Mac model and chip
+      placeholder: MacBook Pro 14" M3 Pro
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "15.2"
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: CPU, memory and network
+        - label: Temperatures
+        - label: Fan speed reading
+        - label: Manual fan control
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything missing or wrong?
+      description: Spanish is fine too. Screenshots may show your app names.
