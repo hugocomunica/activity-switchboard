@@ -24,7 +24,7 @@ final class Monitor: ObservableObject {
     @Published var confirm: String? = nil       // item currently asking for confirmation
     @Published var message: String? = nil
     @Published var inactive: [AppGroup] = []
-    private let grouper = ProcessGrouper()
+    let grouper = ProcessGrouper()
     let fan = FanController()
 
     let efficiencyCores: Int
@@ -37,6 +37,7 @@ final class Monitor: ObservableObject {
     var panelOpen = false {
         didSet {
             guard panelOpen != oldValue else { return }
+            schedule()
             if panelOpen { procSampler.reset(); _ = procSampler.sample(); refresh(full: true) }
         }
     }
@@ -48,10 +49,16 @@ final class Monitor: ObservableObject {
         _ = cpuSampler.sample()
         _ = net.sample()
         refresh(full: true)
-        let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
+        schedule()
+    }
+
+    /// Every 2 s with the panel open, every 5 s when only the menu bar label needs the data.
+    private func schedule() {
+        timer?.invalidate()
+        let t = Timer(timeInterval: panelOpen ? 2 : 5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh(full: false) }
         }
-        t.tolerance = 0.5 // lets macOS coalesce wake-ups and save energy
+        t.tolerance = panelOpen ? 0.5 : 1 // lets macOS coalesce wake-ups and save energy
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }

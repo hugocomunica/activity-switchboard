@@ -16,8 +16,17 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon.
 - **Monitor:** CPU split into user and system, memory (used, compressed, swap), disk, load per core, temperatures, network traffic and the six busiest processes.
 - **Apps:** open apps, background programs, apps unused for over 30 minutes and startup items, with CPU and RAM totals. Nothing is closed without asking first.
 - **Fan:** Automatic (default) or Manual with a slider, always within the limits reported by the Mac.
-- **Light:** about 13 MB of memory and around 0.5 % of one core with the panel closed, measured on an M2.
+- **Light:** about 13 MB of memory and 0.2 % of one core with the panel closed, measured on an M2. While the panel is open it uses about 25 MB; a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+
+## What changed in 1.1
+
+Much lighter with the panel closed, measured side by side on an M2:
+
+| | 1.0 | 1.1 |
+|---|---|---|
+| Memory after using the panel | 24 MB | 13 MB |
+| CPU (one core) | 0.5 % | 0.2 % |
 
 ## Compatibility
 

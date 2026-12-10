@@ -209,14 +209,14 @@ struct PanelView: View {
     private var topSection: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(L("Top processes")).font(.system(size: 12, weight: .semibold))
-            if monitor.top.isEmpty {
-                Text(L("Measuring…")).font(.system(size: 11.5)).foregroundStyle(Palette.sub)
-            }
-            ForEach(monitor.top) { p in
+            // Always six rows: the panel takes its height before the first processes arrive.
+            ForEach(0..<6, id: \.self) { i in
+                let p = i < monitor.top.count ? monitor.top[i] : nil
                 HStack {
-                    Text(p.name).lineLimit(1)
+                    Text(p?.name ?? (i == 0 ? L("Measuring…") : " ")).lineLimit(1)
+                        .foregroundStyle(p == nil ? Palette.sub : .white)
                     Spacer()
-                    Text("\(percentText(p.cpu)) CPU · \(memText(p.memory))")
+                    Text(p.map { "\(percentText($0.cpu)) CPU · \(memText($0.memory))" } ?? "")
                         .foregroundStyle(Palette.sub).monospacedDigit()
                 }
                 .font(.system(size: 11.5))
@@ -239,10 +239,8 @@ struct PanelView: View {
         .buttonStyle(.plain)
     }
 
-    private var gearIcon: some View { Image(systemName: "gearshape").font(.system(size: 13)) }
-    /// Stand-in for the menu in snapshots (ImageRenderer does not draw Menu).
     private var gear: some View {
-        gearIcon.frame(width: 36, height: 32).background(RoundedRectangle(cornerRadius: 8).fill(Palette.chip))
+        Image(systemName: "gearshape").font(.system(size: 13)).frame(width: 36, height: 32).background(RoundedRectangle(cornerRadius: 8).fill(Palette.chip))
     }
 
     private var footer: some View {
@@ -252,6 +250,7 @@ struct PanelView: View {
                 footerButton(L("Activity Monitor"), "/System/Applications/Utilities/Activity Monitor.app")
                 footerButton(L("System Settings"), "/System/Applications/System Settings.app")
 
+                // ImageRenderer does not draw Menu.
                 if Snapshot.active { gear } else { Menu {
                     Toggle(L("Open at login"), isOn: Binding(
                         get: { SMAppService.mainApp.status == .enabled },
@@ -264,12 +263,13 @@ struct PanelView: View {
                     Divider()
                     Button(L("Quit")) { NSApp.terminate(nil) }
                 } label: {
-                    gearIcon
+                    gear.contentShape(Rectangle())
                 }
-                .menuStyle(.borderlessButton)
+                // Not .borderlessButton: AppKit draws that label off centre.
+                .menuStyle(.button)
+                .buttonStyle(.plain)
                 .menuIndicator(.hidden)
-                .frame(width: 36, height: 32)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Palette.chip))
+                .fixedSize()
                 .accessibilityLabel(L("Settings")) }
             }
         }

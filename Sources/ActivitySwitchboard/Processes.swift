@@ -19,7 +19,7 @@ struct AppGroup: Identifiable {
 final class ProcessGrouper {
     private var paths: [Int32: String] = [:]
     private var lastActive: [Int32: Date] = [:]
-    private let started = Date()
+    private var started = Date()
     private static let systemPrefixes = ["/System/", "/usr/", "/bin/", "/sbin/", "/Library/Apple/", "/private/", "/Library/Developer/CommandLineTools/"]
     static let inactiveAfter: TimeInterval = 30 * 60
 
@@ -31,7 +31,24 @@ final class ProcessGrouper {
             let pid = app.processIdentifier
             MainActor.assumeIsolated { self?.lastActive[pid] = Date() }
         }
+        // Saved by the previous run when the app restarted itself to free memory.
+        if let saved = ProcessInfo.processInfo.environment[Self.stateKey] {
+            let parts = saved.split(separator: ",")
+            if let t = parts.first.flatMap({ Double($0) }) { started = Date(timeIntervalSince1970: t) }
+            for p in parts.dropFirst() {
+                let kv = p.split(separator: ":")
+                if kv.count == 2, let pid = Int32(kv[0]), let t = Double(kv[1]) { lastActive[pid] = Date(timeIntervalSince1970: t) }
+            }
+        }
         if let front = NSWorkspace.shared.frontmostApplication { lastActive[front.processIdentifier] = Date() }
+    }
+
+    private static let stateKey = "ACTIVITY_SWITCHBOARD_STATE"
+
+    /// Keeps the "unused for" times across a self-restart.
+    func savedState() -> [String: String] {
+        let used = lastActive.map { "\($0.key):\(Int($0.value.timeIntervalSince1970))" }
+        return [Self.stateKey: (["\(Int(started.timeIntervalSince1970))"] + used).joined(separator: ",")]
     }
 
     func groups(from records: [Int32: (cpu: Double, memory: Double)]) -> [AppGroup] {

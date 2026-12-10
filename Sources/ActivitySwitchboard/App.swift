@@ -38,7 +38,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ n: Notification) { monitor.fan.restoreOnQuit() }
 
+    /// SwiftUI keeps about 12 MB after the panel closes and there is no way to unload it,
+    /// so a minute later the app opens a fresh copy of itself and quits once that copy is running.
+    /// (execv would be simpler, but macOS does not show the menu bar item of the new image.)
+    private var restart: DispatchWorkItem?
+    private func scheduleRestart(after seconds: Double = 60) {
+        restart?.cancel()
+        let w = DispatchWorkItem { [weak self] in
+            guard let self, self.panel == nil else { return }
+            guard self.monitor.fan.idle else { return self.scheduleRestart() }
+            let c = NSWorkspace.OpenConfiguration()
+            c.createsNewApplicationInstance = true
+            c.activates = false
+            c.addsToRecentItems = false
+            c.environment = self.monitor.grouper.savedState()
+            NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: c) { [weak self] new, _ in
+                // Leave the new icon time to appear, so the menu bar is never empty.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    guard let self, let new, !new.isTerminated else { return }
+                    // The panel was opened meanwhile: keep this copy, it tries again after closing.
+                    if self.panel != nil || !self.monitor.fan.idle { new.forceTerminate() } else { exit(0) }
+                }
+            }
+        }
+        restart = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: w)
+    }
+
+    private var drawn: [Int] = []
     private func updateLabel() {
+        // Redrawing the menu bar is the most expensive part: skip it when nothing visible changed.
+        let now = monitor.cores.map { Int(($0 / 12.5).rounded()) }
+            + [monitor.cpu, monitor.ramPercent, monitor.temps[0] ?? -1].map { Int($0.rounded()) }
+        guard now != drawn else { return }
+        drawn = now
         statusItem.button?.image = LabelDrawer.image(cores: monitor.cores, cpu: monitor.cpu,
                                                      ram: monitor.ramPercent, temp: monitor.temps[0])
     }
@@ -62,6 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func open() {
         guard let button = statusItem.button, let win = button.window else { return }
+        restart?.cancel()
         let screen = win.screen?.visibleFrame ?? NSScreen.main!.visibleFrame
         var size = NSHostingView(rootView: PanelView(monitor: monitor)).fittingSize
         let host: NSView
@@ -119,11 +153,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func close() {
         if let m = clickMonitor { NSEvent.removeMonitor(m); clickMonitor = nil }
+        guard panel != nil else { return }
         panel?.orderOut(nil)
         panel = nil
         host = nil
         statusItem.button?.highlight(false)
         monitor.panelOpen = false
+        scheduleRestart()
     }
 }
 

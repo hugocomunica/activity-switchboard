@@ -47,14 +47,17 @@ final class FanController: ObservableObject {
         }
     }
 
-    /// Called every 2 s by Monitor. Does nothing in automatic mode with the panel closed.
+    /// Called by Monitor every 2 s (panel open) or 5 s (closed). Does nothing in automatic mode with the panel closed.
     func tick(panelOpen: Bool) {
         if panelOpen { read() }
         guard manual else { return }
         ticks += 1
         // Heartbeat: when it stops, the helper puts the fan back to automatic.
-        if ticks % 3 == 0, !sending { send("keep") }
+        if !panelOpen || ticks % 3 == 0, !sending { send("keep") }
     }
+
+    /// Nothing in progress: the app can restart without affecting the fan.
+    var idle: Bool { !manual && !busy && !sending && !wantsManual }
 
     // MARK: Actions
 
