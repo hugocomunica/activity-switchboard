@@ -43,6 +43,14 @@ En los Macs con dos ventiladores, una sola barra mueve los dos. Si la pruebas en
 
 ## Instalar
 
+Con [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask hugocomunica/tap/activity-switchboard
+```
+
+Después sigue los pasos 3 y 4. O hazlo a mano:
+
 1. Descarga el `.dmg` de la [última versión](https://github.com/hugocomunica/activity-switchboard/releases/latest).
 2. Ábrelo y arrastra la app a Aplicaciones.
 3. Abre la app. macOS la bloqueará la primera vez, porque no está notarizada por Apple (hace falta una cuenta de desarrollador de pago).

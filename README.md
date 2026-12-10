@@ -43,6 +43,14 @@ On Macs with two fans, one slider moves both. If you try it on another model, pl
 
 ## Install
 
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask hugocomunica/tap/activity-switchboard
+```
+
+Then follow steps 3 and 4. Or do it by hand:
+
 1. Download the `.dmg` from the [latest release](https://github.com/hugocomunica/activity-switchboard/releases/latest).
 2. Open it and drag **Activity Switchboard** to Applications.
 3. Open the app. macOS will block it the first time, because it is not notarized by Apple (that requires a paid developer account).
