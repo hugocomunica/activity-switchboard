@@ -44,7 +44,18 @@ struct PanelView: View {
             }
             footer
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 15)
+        .overlay(alignment: .bottom) {
+            let new = monitor.newVersion
+            Button { open(new == nil ? Updates.repo : Updates.download) } label: {
+                Text(new.map { L("Update to %@", $0) } ?? L("Version %@", Updates.current))
+                    .font(.system(size: new == nil ? 9 : 10, weight: new == nil ? .regular : .semibold))
+                    .foregroundStyle(new == nil ? Palette.sub : Palette.down)
+                    .padding(.horizontal, 8).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).padding(.bottom, 2)
+            .help(new == nil ? L("View on GitHub") : L("Download the new version"))
+        }
         .frame(width: 372)
         .foregroundStyle(Color(white: 0.96))
         .onChange(of: monitor.tab) { _ in monitor.onResize?() }
@@ -79,7 +90,7 @@ struct PanelView: View {
             HStack(spacing: 2) {
                 tabButton(L("Monitor"), "gauge.with.dots.needle.33percent", 0)
                 tabButton(L("Apps"), "square.stack.3d.up", 1)
-                tabButton(L("Fan"), "fan", 2)
+                if !monitor.fan.fans.isEmpty { tabButton(L("Fan"), "fan", 2) }     // MacBook Air has none
             }
             .padding(2)
             .background(RoundedRectangle(cornerRadius: 9).fill(Palette.chip))
@@ -178,8 +189,8 @@ struct PanelView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(L("Temperatures")).font(.system(size: 12, weight: .semibold))
                         Spacer()
-                        if let f = monitor.fan.fans.first {
-                            Text(L("Fan %@ rpm", rpmText(f.rpm))).font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Palette.sub)
+                        if !monitor.fan.fans.isEmpty {
+                            Text(L("Fan %@ rpm", monitor.fan.fans.map { rpmText($0.rpm) }.joined(separator: " · "))).font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Palette.sub)
                         }
                     }
                     HStack(spacing: 10) {
@@ -239,13 +250,18 @@ struct PanelView: View {
         .buttonStyle(.plain)
     }
 
+    private func open(_ url: URL) {
+        (NSApp.delegate as? AppDelegate)?.close()
+        NSWorkspace.shared.open(url)
+    }
+
     private var gear: some View {
         Image(systemName: "gearshape").font(.system(size: 13)).frame(width: 36, height: 32).background(RoundedRectangle(cornerRadius: 8).fill(Palette.chip))
     }
 
     private var footer: some View {
         VStack(spacing: 0) {
-            Divider().overlay(Color.white.opacity(0.12)).padding(.bottom, 10)
+            Divider().overlay(Color.white.opacity(0.12)).padding(.bottom, 8)
             HStack(spacing: 8) {
                 footerButton(L("Activity Monitor"), "/System/Applications/Utilities/Activity Monitor.app")
                 footerButton(L("System Settings"), "/System/Applications/System Settings.app")
@@ -260,6 +276,8 @@ struct PanelView: View {
                     if FanController.installed {
                         Button(L("Remove the fan component")) { monitor.fan.uninstall() }
                     }
+                    Button(L("View on GitHub")) { open(Updates.repo) }
+                    if let v = monitor.newVersion { Button(L("Update to %@", v)) { open(Updates.download) } }
                     Divider()
                     Button(L("Quit")) { NSApp.terminate(nil) }
                 } label: {

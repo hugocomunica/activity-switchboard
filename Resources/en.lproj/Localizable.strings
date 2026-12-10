@@ -102,3 +102,13 @@
 "Your user" = "Your user";
 "All users" = "All users";
 "System (asks for password)" = "System (asks for password)";
+"Left fan" = "Left fan";
+"Right fan" = "Right fan";
+"Same speed for all fans" = "Same speed for all fans";
+"Asking macOS to hand over the fans…" = "Asking macOS to hand over the fans…";
+"Left" = "Left";
+"Right" = "Right";
+"Version %@" = "Version %@";
+"View on GitHub" = "View on GitHub";
+"Update to %@" = "Update to %@";
+"Download the new version" = "Download the new version";

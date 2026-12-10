@@ -94,11 +94,15 @@ final class Temperatures {
 
     init() {
         guard let smc else { return }
-        for k in smc.temperatureKeys() {
+        let keys = smc.temperatureKeys()
+        // On M3 the performance cores and the GPU are "Tf" instead of "Tp" and "Tg"; the next digit tells them apart.
+        let isM3 = !keys.contains { SMC.string($0).hasPrefix("Tp") }
+        for k in keys {
             let name = SMC.string(k)
             guard let v = smc.readFloat(k), v > 5, v < 130 else { continue }
             if name.hasPrefix("Tp") || name.hasPrefix("Te") { groups[0].append(k) }
             else if name.hasPrefix("Tg") { groups[1].append(k) }
+            else if isM3, name.hasPrefix("Tf"), let d = name.dropFirst(2).first?.wholeNumberValue, d & 3 != 3 { groups[d & 3 == 0 ? 0 : 1].append(k) }
             else if name.hasPrefix("TH0") { groups[2].append(k) }
             else if name.hasPrefix("TB") && name.hasSuffix("T") { groups[3].append(k) }
         }

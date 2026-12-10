@@ -1,7 +1,17 @@
 import Foundation
 import AppKit
+import IOKit
 
 struct FanInfo { let rpm: Double; let min: Double; let max: Double }
+
+/// "MacBook Pro (14-inch, 2023)", or an empty string if the system does not say.
+let macModel: String = {
+    let e = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/product")
+    guard e != 0 else { return "" }
+    defer { IOObjectRelease(e) }
+    let d = IORegistryEntryCreateCFProperty(e, "product-name" as CFString, nil, 0)?.takeRetainedValue() as? Data
+    return d.map { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) } ?? ""
+}()
 
 /// Reads the fan (no permission needed) and talks to the privileged helper to change it.
 @MainActor
@@ -12,7 +22,12 @@ final class FanController: ObservableObject {
     @Published var outdated = false         // a helper is installed, but from an older version
     @Published var askInstall = false
     @Published var message: String? = nil
-    @Published var target: Double = 0       // rpm chosen on the slider
+    @Published var targets: [Double] = []   // rpm chosen on the sliders, one per fan
+    @Published var applying = false         // M3 and M4 take a few seconds to hand over the fans
+    @Published var linked = UserDefaults.standard.object(forKey: "fansLinked") as? Bool ?? true {
+        didSet { if !Snapshot.active { UserDefaults.standard.set(linked, forKey: "fansLinked") } }
+    }
+    var model = macModel
 
     private let smc = SMC()
     private var activity: NSObjectProtocol?
@@ -22,29 +37,59 @@ final class FanController: ObservableObject {
 
     private nonisolated static let label = "app.activityswitchboard.fan"
     private nonisolated static let socketPath = "/var/run/\(label).sock"
-    private nonisolated static let version = 3
+    private nonisolated static let version = 4
     private nonisolated static let queue = DispatchQueue(label: "fan", qos: .utility)
     static var installed: Bool { FileManager.default.fileExists(atPath: "/Library/LaunchDaemons/\(label).plist") }
 
-    var range: ClosedRange<Double> {
-        guard let f = fans.first else { return 0...1 }
-        return f.min...f.max
+    /// Limits of one fan, or of all of them together when they share a slider.
+    func range(_ i: Int?) -> ClosedRange<Double> {
+        let f = i.map { fans.indices.contains($0) ? [fans[$0]] : [] } ?? fans
+        guard let lo = f.map(\.min).min(), let hi = f.map(\.max).max(), hi > lo else { return 0...1 }
+        return lo...hi
+    }
+
+    /// Apple only names the fans on laptops: fan 0 is on the left and fan 1 on the right.
+    func name(_ i: Int, short: Bool = false) -> String {
+        if fans.count == 1 { return L("Fan") }
+        if fans.count == 2, model.hasPrefix("MacBook") {
+            return i == 0 ? (short ? L("Left") : L("Left fan")) : (short ? L("Right") : L("Right fan"))
+        }
+        return L("Fan %d", i + 1)
+    }
+
+    /// The shared slider moves every fan; each one stays within its own limits.
+    func setTarget(_ rpm: Double, fan i: Int?) {
+        for f in fans.indices where i == nil || i == f { targets[f] = min(max(rpm, fans[f].min), fans[f].max) }
+    }
+
+    func setLinked(_ on: Bool) {
+        linked = on
+        if on, let t = targets.max() { setTarget(t, fan: nil); apply() }
+    }
+
+    private func targetsFromCurrentSpeed() {
+        targets = fans.map { min(max($0.rpm, $0.min), $0.max) }
+        if linked, let t = targets.max() { setTarget(t, fan: nil) }
     }
 
     init() {
         read()
-        target = fans.first.map { min(max($0.rpm, $0.min), $0.max) } ?? 0
+        targetsFromCurrentSpeed()
     }
 
     func read() {
         guard let smc else { return }
         let n = smc.readByte(SMC.fourCC("FNum")).map(Int.init) ?? 0
-        fans = (0..<min(n, 4)).compactMap { i in
+        // Same rule as the helper: stop at the first fan that cannot be read, so the numbering matches.
+        var found: [FanInfo] = []
+        for i in 0..<min(n, 4) {
             guard let rpm = smc.readFloat(SMC.fourCC("F\(i)Ac")),
                   let lo = smc.readFloat(SMC.fourCC("F\(i)Mn")),
-                  let hi = smc.readFloat(SMC.fourCC("F\(i)Mx")), hi > lo else { return nil }
-            return FanInfo(rpm: rpm, min: lo, max: hi)
+                  let hi = smc.readFloat(SMC.fourCC("F\(i)Mx")), lo > 0, hi > lo, hi < 20000 else { break }
+            found.append(FanInfo(rpm: rpm, min: lo, max: hi))
         }
+        if found.count == fans.count || fans.isEmpty { fans = found }   // one bad read must not drop a fan
+        if targets.count != fans.count { targetsFromCurrentSpeed() }
     }
 
     /// Called by Monitor every 2 s (panel open) or 5 s (closed). Does nothing in automatic mode with the panel closed.
@@ -65,7 +110,7 @@ final class FanController: ObservableObject {
         guard !busy, !manual else { return }
         message = nil
         if !Self.installed || outdated { askInstall = true; return }
-        target = fans.first.map { min(max($0.rpm, $0.min), $0.max) } ?? target
+        targetsFromCurrentSpeed()
         apply()
     }
 
@@ -77,7 +122,11 @@ final class FanController: ObservableObject {
         send("auto")
     }
 
-    func apply() { wantsManual = true; send("set \(Int(target.rounded()))") }
+    func apply() {
+        wantsManual = true
+        applying = !manual
+        send("set " + targets.map { String(Int($0.rounded())) }.joined(separator: " "))
+    }
 
     func install() {
         askInstall = false
@@ -96,7 +145,11 @@ final class FanController: ObservableObject {
     }
 
     /// On quit: waits for the reply so the fan is never left in manual.
-    func restoreOnQuit() { if manual { _ = Self.request("auto") } }
+    func restoreOnQuit() {
+        guard manual || wantsManual else { return }
+        wantsManual = false     // a late heartbeat reply must not ask for manual again
+        _ = Self.request("auto")
+    }
 
     /// On launch: start in automatic in case the previous run was killed.
     func resetOnLaunch() { if Self.installed { send("auto") } }
@@ -125,6 +178,7 @@ final class FanController: ObservableObject {
     }
 
     private func handle(_ command: String, _ reply: [String]?) {
+        if command != "keep" { applying = false }
         guard let reply, reply.count == 4 else {
             if command == "keep" { return }     // a one-off failure; if it persists the helper reverts by itself
             setManual(false)
@@ -140,6 +194,7 @@ final class FanController: ObservableObject {
         }
         setManual(isManual)
         guard command != "auto", !isManual else { return }
+        wantsManual = false
         switch reply[3] {
         case "heat": message = L("The chip was very hot, so macOS is controlling the fan again.")
         case "sensor": message = L("The temperature could not be read, so it is back to automatic.")
@@ -151,7 +206,7 @@ final class FanController: ObservableObject {
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
         guard fd >= 0 else { return nil }
         defer { close(fd) }
-        var tv = timeval(tv_sec: 8, tv_usec: 0)     // the chip takes a while to confirm the change
+        var tv = timeval(tv_sec: 20, tv_usec: 0)    // M3 and M4 take several seconds to hand over the fans
         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
         setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
         var on: Int32 = 1

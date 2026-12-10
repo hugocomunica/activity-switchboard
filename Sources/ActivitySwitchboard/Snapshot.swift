@@ -8,9 +8,13 @@ enum Snapshot {
     static func runIfRequested() {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count else { return }
+        // --fans <n> and --model <name>, with --demo: shows the panel as another Mac would.
+        func option(_ k: String) -> String? { args.firstIndex(of: k).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
+        let demoFans = option("--fans").flatMap { Int($0) } ?? 1
         let dir = URL(fileURLWithPath: args[i + 1])
         active = true
         let m = Monitor()
+        if let model = option("--model") { m.fan.model = model }
         m.panelOpen = true
         RunLoop.main.run(until: Date().addingTimeInterval(2.2))
         m.startup = Startup.load()     // before the sample data: waiting for launchctl lets the timer refresh everything
@@ -30,9 +34,14 @@ enum Snapshot {
             }
             m.inactive = []
             m.fan.fans = [FanInfo(rpm: 2140, min: 1199, max: 7199)]
+            if demoFans != 1 { m.fan.fans = (0..<demoFans).map { FanInfo(rpm: 2140 + 37 * Double($0), min: 1350, max: 5900 + 400 * Double($0)) } }
         }
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("panel.png"))
+        m.newVersion = "1.3.0"
+        save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
+             dir.appendingPathComponent("update.png"))
+        m.newVersion = nil
         m.tab = 1
         for t in [1, 2, 3, 0] {
             m.processTab = t
@@ -52,7 +61,20 @@ enum Snapshot {
         m.tab = 2
         fanShot("auto")
         m.fan.askInstall = true; fanShot("install"); m.fan.askInstall = false
-        m.fan.manual = true; m.fan.target = 4000; if args.contains("--demo") { m.fan.fans = [FanInfo(rpm: 4006, min: 1199, max: 7199)] }; fanShot("manual"); m.fan.manual = false
+        m.fan.manual = true
+        let linked = m.fan.linked
+        m.fan.linked = true
+        m.fan.targets = m.fan.fans.map { _ in 4000 }
+        if args.contains("--demo") { m.fan.fans = m.fan.fans.enumerated().map { FanInfo(rpm: 4006 - 11 * Double($0.offset), min: $0.element.min, max: $0.element.max) } }
+        fanShot("manual")
+        if m.fan.fans.count > 1 {
+            m.fan.linked = false
+            m.fan.targets = m.fan.fans.indices.map { 4000 - 650 * Double($0) }
+            m.fan.fans = zip(m.fan.fans, m.fan.targets).map { FanInfo(rpm: $1 + 6, min: $0.min, max: $0.max) }
+            fanShot("separate")
+        }
+        m.fan.linked = linked
+        m.fan.manual = false
         let img = LabelDrawer.image(cores: m.cores, cpu: m.cpu, ram: m.ramPercent, temp: m.temps[0])
         if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
             try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("menubar.png"))

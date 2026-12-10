@@ -102,3 +102,13 @@
 "Your user" = "你的用户";
 "All users" = "所有用户";
 "System (asks for password)" = "系统（需要密码）";
+"Left fan" = "左侧风扇";
+"Right fan" = "右侧风扇";
+"Same speed for all fans" = "所有风扇使用相同转速";
+"Asking macOS to hand over the fans…" = "正在向 macOS 请求风扇控制权…";
+"Left" = "左侧";
+"Right" = "右侧";
+"Version %@" = "版本 %@";
+"View on GitHub" = "在 GitHub 上查看";
+"Update to %@" = "更新至 %@";
+"Download the new version" = "下载新版本";

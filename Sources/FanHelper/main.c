@@ -1,8 +1,16 @@
 // Privileged helper for Activity Switchboard.
-// It does one thing: set the fan to automatic or to a given rpm.
+// It does one thing: set the fans to automatic or to a given rpm.
 //
-// Protocol (Unix socket, one line per connection): "auto", "set <rpm>", "keep", "status".
-// Reply: "<version> <auto|manual> <rpm> <reason>".
+// Protocol (Unix socket, one line per connection): "auto", "set <rpm>" (all fans),
+// "set <rpm> <rpm>..." (one per fan), "keep", "status".
+// Reply: "<version> <auto|manual> <rpm of the first fan> <reason>".
+//
+// Three generations of Apple silicon:
+//  - M1 and M2: writing the mode key is enough;
+//  - M3 and M4: macOS holds the fans and rejects the write until the "Ftst" key is set to 1,
+//    which must stay set while in manual (research: github.com/agoodkind/macos-smc-fan);
+//  - M5: the mode key is spelled "F0md" instead of "F0Md".
+// Only M2 has been tested on real hardware.
 //
 // Safeguards (they live here, not in the app, because the app can crash):
 //  - the rpm is always clamped to the minimum and maximum reported for each fan;
@@ -24,7 +32,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define VERSION 3
+#define VERSION 4
 #define TICK_MS 2000
 #define HEARTBEAT_S 20.0
 // Compared with the CPU or GPU average, whichever is higher. A single sensor is no use: on an M2
@@ -33,7 +41,8 @@
 #define HOT_TICKS 3
 #define VERY_HOT 105.0f    // immediate
 #define MAX_FANS 4
-#define MAX_SENSORS 48
+#define UNLOCK_MS 8000     // how long macOS may take to let go of the fans on M3 and M4
+#define MAX_SENSORS 64     // per group
 
 // MARK: SMC
 
@@ -58,12 +67,72 @@ static bool smc(Param *in, Param *out) {
     return IOConnectCallStructMethod(conn, 2, in, sizeof(Param), out, &n) == KERN_SUCCESS && out->result == 0;
 }
 
+#ifdef SIMULATE
+// For tests only (never compiled into the app): does not touch the hardware.
+// SIM_FANS: number of fans. SIM_GEN: 2 (M1/M2), 3 (M3/M4, needs Ftst), 5 (M5, "md").
+static double now_s(void);
+static uint8_t sim_mode[MAX_FANS], sim_next[MAX_FANS], sim_ftst;
+static double sim_at, sim_ftst_at;      // the real chip takes a while to reflect a change
+static float sim_target[MAX_FANS];
+static int sim_env(const char *k, int d) { const char *v = getenv(k); return v ? atoi(v) : d; }
+static void sim_dump(void) {
+    FILE *fp = fopen(getenv("SIM_OUT") ?: "/dev/null", "w");
+    if (!fp) return;
+    fprintf(fp, "ftst=%d", sim_ftst);
+    for (int f = 0; f < sim_env("SIM_FANS", 1); f++) fprintf(fp, " %d:%d", sim_next[f], (int)sim_target[f]);
+    fclose(fp);
+}
+static bool sim_fan(uint32_t key, int *fan, char *a, char *b) {
+    *fan = (int)((key >> 16) & 0xff) - '0'; *a = (char)(key >> 8); *b = (char)key;
+    return key >> 24 == 'F' && *fan >= 0 && *fan < sim_env("SIM_FANS", 1);
+}
+static bool smc_has(uint32_t key) {
+    int f; char a, b;
+    if (key == cc("Ftst")) return sim_env("SIM_GEN", 2) == 3;
+    return sim_fan(key, &f, &a, &b) && b == 'd' && a == (sim_env("SIM_GEN", 2) == 5 ? 'm' : 'M');
+}
+static bool smc_read(uint32_t key, void *dst, uint32_t size) {
+    int f; char a, b;
+    if (key == cc("FNum")) { *(uint8_t *)dst = (uint8_t)sim_env("SIM_FANS", 1); return true; }
+    if (key == cc("Ftst")) { *(uint8_t *)dst = sim_ftst; return smc_has(key); }
+    if (!sim_fan(key, &f, &a, &b)) return false;
+    if (b == 'd') {
+        if (!smc_has(key)) return false;
+        if (now_s() >= sim_at) memcpy(sim_mode, sim_next, sizeof sim_mode);
+        *(uint8_t *)dst = sim_mode[f];
+        return true;
+    }
+    float v = b == 'n' ? 1199 + 100 * f : 7199 - 400 * f;
+    memcpy(dst, &v, size);
+    return b == 'n' || b == 'x';
+}
+static bool smc_write(uint32_t key, const void *src, uint32_t size) {
+    int f; char a, b;
+    if (key == cc("Ftst")) {
+        if (!smc_has(key)) return false;
+        sim_ftst = *(const uint8_t *)src; sim_ftst_at = now_s();
+        if (!sim_ftst) { memset(sim_next, 3, sizeof sim_next); sim_at = now_s() + 1; }
+        sim_dump();
+        return true;
+    }
+    if (!sim_fan(key, &f, &a, &b)) return false;
+    if (b == 'd') {
+        if (!smc_has(key)) return false;
+        if (sim_env("SIM_GEN", 2) == 3 && (!sim_ftst || now_s() < sim_ftst_at + 3 || getenv("SIM_REFUSE"))) return false;
+        sim_next[f] = *(const uint8_t *)src; sim_at = now_s() + 1;
+    } else memcpy(&sim_target[f], src, size);
+    sim_dump();
+    return true;
+}
+#else
 static bool smc_info(uint32_t key, KeyInfo *info) {
     Param in = { .key = key, .data8 = 9 }, out;
     if (!smc(&in, &out)) return false;
     *info = out.info;
     return true;
 }
+
+static bool smc_has(uint32_t key) { KeyInfo info; return smc_info(key, &info) && info.size == 1; }
 
 static bool smc_read(uint32_t key, void *dst, uint32_t size) {
     KeyInfo info;
@@ -74,18 +143,6 @@ static bool smc_read(uint32_t key, void *dst, uint32_t size) {
     return true;
 }
 
-#ifdef SIMULATE
-// For tests only (never compiled into the app): does not write to the hardware.
-static uint8_t sim_mode[MAX_FANS], sim_next[MAX_FANS];
-static double sim_at;               // the real chip takes a while to reflect a mode change
-static double now_s(void);
-static float sim_target[MAX_FANS];
-static bool smc_write(uint32_t key, const void *src, uint32_t size) {
-    int fan = (int)((key >> 16) & 0xff) - '0';
-    if (size == 1) { sim_next[fan] = *(const uint8_t *)src; sim_at = now_s() + 1; } else memcpy(&sim_target[fan], src, 4);
-    return true;
-}
-#else
 static bool smc_write(uint32_t key, const void *src, uint32_t size) {
     KeyInfo info;
     if (!smc_info(key, &info) || info.size != size) return false;
@@ -104,21 +161,22 @@ static uint32_t fan_key(int fan, const char *suffix) {
 
 static int fans;
 static float fan_min[MAX_FANS], fan_max[MAX_FANS];
-static uint32_t sensors[MAX_SENSORS];
-static int sensor_count;
+static uint32_t sensors[2][MAX_SENSORS];    // CPU, GPU
+static int sensor_count[2];
+
+static const char *mode_key = "Md";
+static bool has_unlock;     // M3 and M4
 
 static int read_mode(int f) {
-#ifdef SIMULATE
-    if (now_s() >= sim_at) sim_mode[f] = sim_next[f];
-    return sim_mode[f];
-#else
     uint8_t m;
-    return smc_read(fan_key(f, "Md"), &m, 1) ? m : -1;
-#endif
+    return smc_read(fan_key(f, mode_key), &m, 1) ? m : -1;
 }
+
+static bool set_unlock(uint8_t on) { return smc_write(cc("Ftst"), &on, 1); }
 
 static float clamp_rpm(int f, float rpm) { return fminf(fmaxf(rpm, fan_min[f]), fan_max[f]); }
 
+static volatile sig_atomic_t stop;
 static bool owned;          // we asked for manual mode and have not released it yet
 static int watch_ticks;     // checks left to do after releasing
 
@@ -132,13 +190,24 @@ static bool wait_mode(int f, bool want_manual) {
     return false;
 }
 
-static bool apply_manual(float rpm) {
+/// Puts one fan in manual. On M3 and M4 macOS refuses at first: set the unlock key and insist.
+static bool take(int f) {
+    uint8_t one = 1;
+    if (read_mode(f) == 1) return true;
+    if (smc_write(fan_key(f, mode_key), &one, 1) && (!has_unlock || wait_mode(f, true))) return true;
+    if (!has_unlock || !set_unlock(1)) return false;
+    for (int i = 0; i < UNLOCK_MS / 100 && !stop; i++) {
+        if (smc_write(fan_key(f, mode_key), &one, 1)) return true;
+        usleep(100000);
+    }
+    return false;
+}
+
+static bool apply_manual(const float *rpm) {
     owned = true;
     for (int f = 0; f < fans; f++) {
-        uint8_t one = 1;
-        float t = clamp_rpm(f, rpm);
-        if (read_mode(f) != 1 && !smc_write(fan_key(f, "Md"), &one, 1)) return false;
-        if (!smc_write(fan_key(f, "Tg"), &t, 4)) return false;
+        float t = clamp_rpm(f, rpm[f]);
+        if (!take(f) || !smc_write(fan_key(f, "Tg"), &t, 4)) return false;
     }
     for (int f = 0; f < fans; f++) if (!wait_mode(f, true)) return false;
     return true;
@@ -147,12 +216,17 @@ static bool apply_manual(float rpm) {
 /// Releases control. If we took it, always write 0, even when the read says it is
 /// already automatic (that may be the old value). Otherwise only touch mode 1.
 static bool apply_auto(void) {
-    bool ok = true;
+    bool ok = true, sent[MAX_FANS], touched[MAX_FANS];
     for (int f = 0; f < fans; f++) {
         uint8_t zero = 0;
-        if (!owned && read_mode(f) != 1) continue;
-        bool sent = smc_write(fan_key(f, "Md"), &zero, 1);
-        ok = wait_mode(f, false) && (sent || read_mode(f) != 1) && ok;
+        touched[f] = owned || read_mode(f) == 1;
+        sent[f] = touched[f] && smc_write(fan_key(f, mode_key), &zero, 1);
+    }
+    // Clearing the unlock key hands the fans back to macOS even if a write above was refused.
+    uint8_t unlocked = 0;
+    if (has_unlock && (owned || (smc_read(cc("Ftst"), &unlocked, 1) && unlocked))) ok = set_unlock(0);
+    for (int f = 0; f < fans; f++) {
+        if (touched[f]) ok = wait_mode(f, false) && (sent[f] || read_mode(f) != 1) && ok;
     }
     if (ok && owned) { owned = false; watch_ticks = 5; }
     return ok;
@@ -167,16 +241,30 @@ static void discover(void) {
         if (!(lo > 0 && hi > lo && hi < 20000)) break;
         fan_min[f] = lo; fan_max[f] = hi; fans = f + 1;
     }
+    if (!smc_has(fan_key(0, "Md")) && smc_has(fan_key(0, "md"))) mode_key = "md";
+    has_unlock = smc_has(cc("Ftst"));
     uint8_t c[4] = { 0 };
     smc_read(cc("#KEY"), c, 4);
     uint32_t total = (uint32_t)c[0] << 24 | (uint32_t)c[1] << 16 | (uint32_t)c[2] << 8 | c[3];
-    for (uint32_t i = 0; i < total && sensor_count < MAX_SENSORS; i++) {
+    uint32_t m3[2][MAX_SENSORS];
+    int m3_count[2] = { 0 };
+    for (uint32_t i = 0; i < total; i++) {
         Param in = { .data8 = 8, .data32 = i }, out;
-        if (!smc(&in, &out)) continue;
-        uint32_t prefix = out.key >> 16;
-        if (prefix != ('T' << 8 | 'p') && prefix != ('T' << 8 | 'g')) continue;   // CPU and GPU
+        if (!smc(&in, &out) || out.key >> 24 != 'T') continue;
+        // "Tp" is the CPU and "Tg" the GPU, except on M3: there both are "Tf" and the next digit tells them apart.
+        char kind = (char)(out.key >> 16), digit = (char)(out.key >> 8);
+        int part = (digit - '0') & 3;
+        bool f = kind == 'f' && digit >= '0' && digit <= '9' && part != 3;
+        if (kind != 'p' && kind != 'g' && !f) continue;
+        int g = f ? part != 0 : kind == 'g';
+        uint32_t *list = f ? m3[g] : sensors[g];
+        int *count = f ? &m3_count[g] : &sensor_count[g];
         float v;
-        if (smc_read(out.key, &v, 4) && v > 5 && v < 130) sensors[sensor_count++] = out.key;
+        if (*count < MAX_SENSORS && smc_read(out.key, &v, 4) && v > 5 && v < 130) list[(*count)++] = out.key;
+    }
+    if (sensor_count[0] == 0) {
+        memcpy(sensors, m3, sizeof sensors);
+        memcpy(sensor_count, m3_count, sizeof sensor_count);
     }
 }
 
@@ -190,9 +278,8 @@ static float chip_temp(void) {
 #else
     float sum[2] = { 0 }, v;
     int n[2] = { 0 };
-    for (int i = 0; i < sensor_count; i++) {
-        int g = ((sensors[i] >> 16) & 0xff) == 'g';
-        if (smc_read(sensors[i], &v, 4) && v > 5 && v < 130) { sum[g] += v; n[g]++; }
+    for (int g = 0; g < 2; g++) for (int i = 0; i < sensor_count[g]; i++) {
+        if (smc_read(sensors[g][i], &v, 4) && v > 5 && v < 130) { sum[g] += v; n[g]++; }
     }
     if (n[0] == 0) return -1;
     return fmaxf(sum[0] / n[0], n[1] ? sum[1] / n[1] : -1);
@@ -202,11 +289,10 @@ static float chip_temp(void) {
 // MARK: State
 
 static bool manual, releasing;
-static float target;
+static float target[MAX_FANS];
 static const char *reason = "ok";
 static double last_beat, last_tick;
 static int hot_ticks, lost_ticks;
-static volatile sig_atomic_t stop;
 
 static double now_s(void) {           // keeps counting while the Mac sleeps
     struct timespec t;
@@ -221,7 +307,7 @@ static void go_auto(const char *why) {
 }
 
 static bool at_full_speed(void) {
-    for (int f = 0; f < fans; f++) if (clamp_rpm(f, target) < fan_max[f] * 0.95f) return false;
+    for (int f = 0; f < fans; f++) if (target[f] < fan_max[f] * 0.95f) return false;
     return true;
 }
 
@@ -262,7 +348,7 @@ static void handle(int fd, uid_t owner) {
     int on = 1;
     setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
 
-    char buf[64];
+    char buf[96];
     ssize_t n = recv(fd, buf, sizeof buf - 1, 0);
     if (n <= 0) return;
     buf[n] = 0;
@@ -271,10 +357,16 @@ static void handle(int fd, uid_t owner) {
     if (!strcmp(buf, "auto")) {
         go_auto("ok");
     } else if (!strncmp(buf, "set ", 4)) {
-        char *end;
-        long rpm = strtol(buf + 4, &end, 10);
-        if (end == buf + 4 || *end || rpm <= 0 || rpm > 20000 || fans == 0) return;
-        target = clamp_rpm(0, (float)rpm);
+        long rpm[MAX_FANS];
+        int n_rpm = 0;
+        for (char *p = buf + 4, *end; *p; p = end) {
+            if (n_rpm == MAX_FANS) return;
+            rpm[n_rpm] = strtol(p, &end, 10);
+            if (end == p || (*end && *end != ' ') || rpm[n_rpm] <= 0 || rpm[n_rpm] > 20000) return;
+            n_rpm++;
+        }
+        if (fans == 0 || (n_rpm != 1 && n_rpm != fans)) return;
+        for (int f = 0; f < fans; f++) target[f] = clamp_rpm(f, (float)rpm[n_rpm == 1 ? 0 : f]);
         hot_ticks = lost_ticks = 0;
         if (!too_hot()) {
             if (apply_manual(target)) { manual = true; releasing = false; watch_ticks = 0; reason = "ok"; last_beat = now_s(); }
@@ -286,7 +378,7 @@ static void handle(int fd, uid_t owner) {
         return;
     }
     char out[96];
-    int len = snprintf(out, sizeof out, "%d %s %d %s\n", VERSION, manual ? "manual" : "auto", (int)target, reason);
+    int len = snprintf(out, sizeof out, "%d %s %d %s\n", VERSION, manual ? "manual" : "auto", (int)target[0], reason);
     send(fd, out, (size_t)len, 0);
 }
 

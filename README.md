@@ -20,9 +20,20 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon.
 - **Menu bar:** per-core CPU bars, RAM and chip temperature.
 - **Monitor:** CPU split into user and system, memory (used, compressed, swap), disk, load per core, temperatures, network traffic and the six busiest processes.
 - **Apps:** open apps, background programs, apps unused for over 30 minutes and startup items, with CPU and RAM totals. Nothing is closed without asking first.
-- **Fan:** Automatic (default) or Manual with a slider, always within the limits reported by the Mac.
+- **Fan:** Automatic (default) or Manual with a slider, always within the limits reported by the Mac. On Macs with several fans, one speed for all or one for each.
+- **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
 - **Light:** about 13 MB of memory and 0.2 % of one core with the panel closed, measured on an M2. While the panel is open it uses about 25 MB; a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+
+## What changed in 1.2
+
+- It detects the Mac model, how many fans it has and the temperature sensors of each chip generation.
+- Macs with several fans: one speed for all or one for each, with its name (left and right on a MacBook Pro).
+- The Fan tab is hidden on Macs without a fan.
+- Version number and update notice at the bottom of the panel.
+- The fan component is new, so the app asks to install it again the next time you choose Manual.
+
+Fan control has only been tested on a MacBook Pro 13" M2. Everything else was tested with simulated Macs.
 
 ## What changed in 1.1
 
@@ -41,10 +52,10 @@ Requires Apple silicon and macOS 13 or later. Intel Macs are not supported.
 |---|---|---|
 | MacBook Pro 13" M2 | Tested | Tested |
 | Other M1 and M2 Macs with a fan | Should work | Likely, untested |
-| M3 and later | Should work, some temperatures may be missing | Experimental, untested |
+| M3 and later | Should work | Experimental, only tested in simulation |
 | MacBook Air | Should work | No fan |
 
-On Macs with two fans, one slider moves both. If you try it on another model, please open an issue and say how it went.
+If you try it on another model, please [open an issue](https://github.com/hugocomunica/activity-switchboard/issues/new/choose) and say how it went.
 
 ## Install
 
@@ -87,6 +98,10 @@ The component only accepts fan commands, and only from the user who installed it
 - you quit the app, or the app stops responding for 20 seconds;
 - the average CPU or GPU temperature stays above 100 °C for a few seconds, or reaches 105 °C (unless the fan is already near full speed);
 - the temperature cannot be read, or macOS keeps taking control back.
+
+## Network use
+
+When you open the panel, at most once a day, the app asks GitHub for the number of the latest version. It sends no data about you or your Mac. That is its only connection.
 
 ## Translations
 

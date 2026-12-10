@@ -102,3 +102,13 @@
 "Your user" = "Dein Benutzer";
 "All users" = "Alle Benutzer";
 "System (asks for password)" = "System (Passwort nötig)";
+"Left fan" = "Linker Lüfter";
+"Right fan" = "Rechter Lüfter";
+"Same speed for all fans" = "Gleiche Drehzahl für alle";
+"Asking macOS to hand over the fans…" = "macOS wird um die Steuerung der Lüfter gebeten…";
+"Left" = "Links";
+"Right" = "Rechts";
+"Version %@" = "Version %@";
+"View on GitHub" = "Auf GitHub ansehen";
+"Update to %@" = "Auf %@ aktualisieren";
+"Download the new version" = "Neue Version laden";

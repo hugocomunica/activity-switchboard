@@ -18,6 +18,7 @@ final class Monitor: ObservableObject {
     var onUpdate: (() -> Void)?
     var onResize: (() -> Void)?
     @Published var tab = 0              // 0 Monitor, 1 Apps, 2 Fan
+    @Published var newVersion: String? = nil     // on GitHub, if newer than this one
     @Published var processTab = 0       // 0 Open, 1 Background, 2 Unused, 3 Startup
     @Published var groups: [AppGroup] = []
     @Published var startup: [StartupItem]? = nil
