@@ -6,11 +6,15 @@
 
 Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple o Intel. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
 
-![Las pestañas Monitor, Apps y Ventilador](docs/screenshot-es.png)
+**Chip de Apple** (MacBook Pro)
 
-<p align="center"><img src="docs/several-fans-es.png" width="440" alt="Dos ventiladores con una velocidad distinta para cada uno"></p>
+![Las pestañas Monitor, Apps y Ventilador en un Mac con chip de Apple](docs/apple-silicon-es.png)
 
-*En los Macs con varios ventiladores puedes poner una velocidad para todos o una para cada uno (en los MacBook Pro es experimental: solo probado en simulación). Los nombres de las apps y las lecturas del ventilador de las capturas son de ejemplo.*
+**Intel** (Mac Pro)
+
+![Las pestañas Monitor, Apps y Ventilador en un Mac Intel con 24 hilos, una tarjeta AMD y seis ventiladores](docs/intel-es.png)
+
+*Las cifras y los nombres de las apps de las imágenes son de ejemplo.*
 
 <p align="center">
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Demostración corta: la barra de menús, las pestañas Monitor y Apps y la barra del ventilador"></a><br>
@@ -26,13 +30,6 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 - **Actualizaciones:** la versión está al pie del panel y se convierte en un enlace para actualizar cuando hay una nueva. No descarga nada por su cuenta.
 - **Ligera:** unos 15 MB de memoria y un 0,4 % de un núcleo con el panel cerrado, medido en un M2, y 5 MB y un 0,1 % en los dos Mac Intel probados. Con el panel abierto usa unos 30 MB (de 11 a 14 MB en Intel); un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
 - **Idiomas:** español, inglés, francés, alemán, italiano, portugués y chino (simplificado y tradicional). Sigue el idioma del Mac.
-
-## En los Mac con Intel
-
-<p align="center"><img src="docs/intel-mac-pro-es.png" width="640" alt="Pestañas Monitor y Ventilador en un Mac Pro con 24 hilos, una tarjeta AMD y seis ventiladores"></p>
-<p align="center"><img src="docs/intel-macbook-air-es.png" width="640" alt="Pestañas Monitor y Ventilador en un MacBook Air con Intel"></p>
-
-*Un Mac Pro (5,1) y un MacBook Air (7,2), con datos de ejemplo.*
 
 ## Qué cambia en la 1.3
 

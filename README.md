@@ -6,11 +6,15 @@
 
 A very light system monitor for the macOS menu bar, for Macs with Apple silicon or Intel. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
 
-![The Monitor, Apps and Fan tabs](docs/screenshot-en.png)
+**Apple silicon** (MacBook Pro)
 
-<p align="center"><img src="docs/several-fans-en.png" width="440" alt="Two fans with a different speed for each"></p>
+![The Monitor, Apps and Fan tabs on an Apple silicon Mac](docs/apple-silicon-en.png)
 
-*On Macs with several fans you can set one speed for all or one for each (on MacBook Pro models this is experimental: only tested in simulation). App names and fan readings in the screenshots are sample data.*
+**Intel** (Mac Pro)
+
+![The Monitor, Apps and Fan tabs on an Intel Mac with 24 threads, an AMD card and six fans](docs/intel-en.png)
+
+*All figures and app names in the pictures are sample data.*
 
 <p align="center">
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Short demo: the menu bar label, the Monitor and Apps tabs and the fan slider"></a><br>
@@ -26,13 +30,6 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 - **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
 - **Light:** about 15 MB of memory and 0.4 % of one core with the panel closed, measured on an M2, and 5 MB and 0.1 % on the two Intel Macs tested. While the panel is open it uses about 30 MB (11 to 14 MB on Intel); a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
-
-## On Intel Macs
-
-<p align="center"><img src="docs/intel-mac-pro-en.png" width="640" alt="Monitor and Fan tabs on a Mac Pro with 24 threads, an AMD card and six fans"></p>
-<p align="center"><img src="docs/intel-macbook-air-en.png" width="640" alt="Monitor and Fan tabs on an Intel MacBook Air"></p>
-
-*A Mac Pro (5,1) and a MacBook Air (7,2), with sample data.*
 
 ## What changed in 1.3
 

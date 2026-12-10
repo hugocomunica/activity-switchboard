@@ -41,6 +41,17 @@ enum Snapshot {
                 m.fan.fans = k.map { FanInfo(rpm: $0.1, min: $0.2, max: $0.3, name: $0.0) }
             } else if demoFans != 1 { m.fan.fans = (0..<demoFans).map { FanInfo(rpm: 2140 + 37 * Double($0), min: 1350, max: 5900 + 400 * Double($0)) } }
         }
+        if args.contains("--demo"), !args.contains("--intel"), demoFans == 1 {
+            let g = 1_073_741_824.0
+            m.cores = [46, 39, 31, 24, 52, 28, 12, 6]
+            m.cpu = 30; m.cpuUser = 21; m.cpuSystem = 9
+            m.memory = MemoryInfo(used: 9.8 * g, total: 16 * g, compressed: 1.9 * g, swap: 0.4 * g)
+            m.disk = DiskInfo(free: 214e9, total: 494e9)
+            m.temps = [48, 45, 35, 29]
+            m.gpus = [GPUInfo(name: "Apple M2", usage: 27, memoryUsed: 734e6, memoryTotal: nil, temperature: 45, clock: nil)]
+            m.netDown = (0..<40).map { 2.1e6 + 1.6e6 * sin(Double($0) / 3) }
+            m.netUp = (0..<40).map { 3.2e5 + 2.4e5 * cos(Double($0) / 4) }
+        }
         if args.contains("--demo"), args.contains("--intel") {
             let pro = demoFans == 6, g = 1_073_741_824.0
             m.efficiencyCores = 0
@@ -50,7 +61,7 @@ enum Snapshot {
                           : GPUInfo(name: "Intel HD Graphics 6000", usage: 22, memoryUsed: 412e6, memoryTotal: nil, temperature: 51, clock: nil)]
             m.cores = pro ? (0..<24).map { Double(10 + $0 * 37 % 55) } : [48, 19, 41, 16]
             m.cpu = m.cores.reduce(0, +) / Double(m.cores.count); m.cpuSystem = m.cpu * 0.3; m.cpuUser = m.cpu - m.cpuSystem
-            m.memory = pro ? MemoryInfo(used: 21.4 * g, total: 64 * g) : MemoryInfo(used: 5.2 * g, total: 8 * g)
+            m.memory = pro ? MemoryInfo(used: 21.4 * g, total: 64 * g, compressed: 2.6 * g) : MemoryInfo(used: 5.2 * g, total: 8 * g, compressed: 0.7 * g, swap: 0.3 * g)
             m.disk = pro ? DiskInfo(free: 612e9, total: 1e12) : DiskInfo(free: 98e9, total: 251e9)
             m.temps = pro ? [52, 58, 34, nil] : [56, 51, 36, 30]
             m.netDown = (0..<40).map { 2.1e6 + 1.6e6 * sin(Double($0) / 3) }
