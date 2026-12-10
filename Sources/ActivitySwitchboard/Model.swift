@@ -10,6 +10,7 @@ final class Monitor: ObservableObject {
     @Published var memory = MemoryInfo(used: 0, total: 1)
     @Published var disk = DiskInfo(free: 0, total: 1)
     @Published var temps: [Double?] = [nil, nil, nil, nil]
+    @Published var gpus: [GPUInfo] = []
     @Published var top: [TopProcess] = []
     @Published var netDown: [Double] = Array(repeating: 0, count: 40)
     @Published var netUp: [Double] = Array(repeating: 0, count: 40)
@@ -28,8 +29,12 @@ final class Monitor: ObservableObject {
     let grouper = ProcessGrouper()
     let fan = FanController()
 
-    let efficiencyCores: Int
-    let chip = sysctlString("machdep.cpu.brand_string")
+    var efficiencyCores: Int
+    var diskName = isAppleSilicon ? "SSD" : L("Disk")
+    /// "Apple M2" or "Intel Xeon X5650".
+    var chip = sysctlString("machdep.cpu.brand_string").components(separatedBy: "@")[0]
+        .replacingOccurrences(of: "(R)", with: "").replacingOccurrences(of: "(TM)", with: "")
+        .components(separatedBy: " ").filter { !$0.isEmpty && $0 != "CPU" }.joined(separator: " ")
     private let cpuSampler = CPUSampler()
     private let procSampler = ProcessSampler()
     private let sensors = Temperatures()
@@ -70,6 +75,11 @@ final class Monitor: ObservableObject {
         if !c.isEmpty { cores = c; cpu = c.reduce(0, +) / Double(c.count); cpuUser = cpuSampler.user; cpuSystem = cpuSampler.system }
         memory = memoryInfo()
         if full || panelOpen || tick % 2 == 0 { temps = sensors.read() }
+        if full || panelOpen {
+            gpus = readGPUs()
+            // Cards that do not report their temperature have it in the SMC (the first one is the fastest).
+            if !gpus.isEmpty, gpus[0].temperature == nil { gpus[0].temperature = temps[1] }
+        }
         if full || tick % 15 == 0 { disk = diskInfo() }
         let n = net.sample()
         netDown = Array(netDown.dropFirst()) + [n.down]

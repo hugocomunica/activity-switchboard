@@ -4,13 +4,13 @@
 
 [English](README.md) · **Español**
 
-Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
+Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple o Intel. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
 
 ![Las pestañas Monitor, Apps y Ventilador](docs/screenshot-es.png)
 
 <p align="center"><img src="docs/several-fans-es.png" width="440" alt="Dos ventiladores con una velocidad distinta para cada uno"></p>
 
-*En los Macs con varios ventiladores puedes poner una velocidad para todos o una para cada uno (experimental: solo probado en simulación). Los nombres de las apps y las lecturas del ventilador de las capturas son de ejemplo.*
+*En los Macs con varios ventiladores puedes poner una velocidad para todos o una para cada uno (en los MacBook Pro es experimental: solo probado en simulación). Los nombres de las apps y las lecturas del ventilador de las capturas son de ejemplo.*
 
 <p align="center">
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Demostración corta: la barra de menús, las pestañas Monitor y Apps y la barra del ventilador"></a><br>
@@ -20,12 +20,26 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 ## Qué hace
 
 - **Barra de menús:** barras de CPU por núcleo, RAM y temperatura del chip.
-- **Monitor:** CPU separada en usuario y sistema, memoria (usada, comprimida y en disco), disco, carga por núcleo, temperaturas, tráfico de red y los seis procesos que más consumen.
+- **Monitor:** CPU separada en usuario y sistema, memoria (usada, comprimida y en disco), disco, carga por núcleo, tarjeta gráfica (uso, memoria, temperatura y, si el controlador la da, frecuencia), temperaturas, tráfico de red y los seis procesos que más consumen.
 - **Apps:** apps abiertas, programas en segundo plano, apps sin usar desde hace más de 30 minutos y elementos de arranque, con totales de CPU y RAM. No cierra nada sin preguntar antes.
 - **Ventilador:** Automático (por defecto) o Manual con una barra, siempre dentro de los límites que indica el Mac. Si el Mac tiene varios ventiladores, una velocidad para todos o una para cada uno.
 - **Actualizaciones:** la versión está al pie del panel y se convierte en un enlace para actualizar cuando hay una nueva. No descarga nada por su cuenta.
-- **Ligera:** unos 13 MB de memoria y un 0,2 % de un núcleo con el panel cerrado, medido en un M2. Con el panel abierto usa unos 25 MB; un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
+- **Ligera:** unos 15 MB de memoria y un 0,4 % de un núcleo con el panel cerrado, medido en un M2, y 5 MB y un 0,1 % en los dos Mac Intel probados. Con el panel abierto usa unos 30 MB (de 11 a 14 MB en Intel); un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
 - **Idiomas:** español, inglés, francés, alemán, italiano, portugués y chino (simplificado y tradicional). Sigue el idioma del Mac.
+
+## En los Mac con Intel
+
+<p align="center"><img src="docs/intel-mac-pro-es.png" width="640" alt="Pestañas Monitor y Ventilador en un Mac Pro con 24 hilos, una tarjeta AMD y seis ventiladores"></p>
+<p align="center"><img src="docs/intel-macbook-air-es.png" width="640" alt="Pestañas Monitor y Ventilador en un MacBook Air con Intel"></p>
+
+*Un Mac Pro (5,1) y un MacBook Air (7,2), con datos de ejemplo.*
+
+## Qué cambia en la 1.3
+
+- Funciona también en Macs con Intel, y desde macOS 12 Monterey. La descarga es la misma para todos.
+- Control de los ventiladores en Intel, con el nombre que les da cada Mac. Si son muy distintos, como en un Mac Pro, la barra común va en porcentaje.
+- Apartado nuevo de la gráfica: tarjeta, uso, memoria y temperatura.
+- Al abrir la app otra vez sale el panel, para cuando la barra de menús está llena y macOS esconde el icono.
 
 ## Qué cambia en la 1.2
 
@@ -48,14 +62,17 @@ Mucho más ligera con el panel cerrado, medido a la vez en un M2:
 
 ## Compatibilidad
 
-Necesita un chip de Apple y macOS 13 o posterior. No funciona en Macs con Intel.
+Necesita macOS 12 Monterey o posterior, con chip de Apple o Intel.
 
 | Mac | Monitor y Apps | Ventilador |
 |---|---|---|
 | MacBook Pro 13" M2 | Probado | Probado |
 | Otros M1 y M2 con ventilador | Debería funcionar | Probable, sin probar |
 | M3 y posteriores | Debería funcionar | Experimental, solo probado en simulación |
-| MacBook Air | Debería funcionar | No tiene ventilador |
+| MacBook Air con chip de Apple | Debería funcionar | No tiene ventilador |
+| Mac Pro (5,1) de 2010-2012, macOS 12 | Probado | Probado |
+| MacBook Air (7,2) de 2015-2017, macOS 12 | Probado | Probado |
+| Otros Mac con Intel | Debería funcionar | Experimental, sin probar |
 
 Si la pruebas en otro modelo, [abre un issue](https://github.com/hugocomunica/activity-switchboard/issues/new/choose) y cuenta qué tal.
 
@@ -72,7 +89,7 @@ Después sigue los pasos 3 y 4. O hazlo a mano:
 1. Descarga el `.dmg` de la [última versión](https://github.com/hugocomunica/activity-switchboard/releases/latest).
 2. Ábrelo y arrastra la app a Aplicaciones.
 3. Abre la app. macOS la bloqueará la primera vez, porque no está notarizada por Apple (hace falta una cuenta de desarrollador de pago).
-4. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja y pulsa **Abrir igualmente**. Solo hace falta una vez.
+4. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja y pulsa **Abrir igualmente**. En macOS 12 está en **Preferencias del Sistema > Seguridad y privacidad > General**. Solo hace falta una vez.
 
 La app está en la barra de menús, no en el Dock. Fuera del español se llama **Activity Switchboard**. Si prefieres no fiarte de una descarga, compílala tú:
 
@@ -98,7 +115,7 @@ Leer la velocidad no necesita permisos. Cambiarla sí, así que la primera vez q
 Solo acepta órdenes del ventilador, y solo del usuario que lo instaló. Vuelve a automático cuando:
 
 - cierras la app, o la app deja de responder durante 20 segundos;
-- la temperatura media de CPU o GPU pasa de 100 °C unos segundos, o llega a 105 °C (salvo con el ventilador casi al máximo);
+- la temperatura media de CPU o GPU pasa de 100 °C unos segundos, o llega a 105 °C (salvo con el ventilador casi al máximo). En Intel mira el sensor más caliente, y el Mac Pro tiene límites más bajos: 85 °C en los procesadores, 95 °C en el chipset y 90 °C en la fuente de alimentación;
 - no puede leer la temperatura, o macOS recupera el control una y otra vez.
 
 Si cambias `main.c`, sube `VERSION` ahí y `version` en `Fan.swift` para que la app pida reinstalarlo.

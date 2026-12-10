@@ -36,6 +36,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         monitor.fan.resetOnLaunch()
     }
 
+    /// Opening the app again shows the panel: macOS hides the icon when the menu bar is full.
+    func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if panel == nil { open() }
+        return false
+    }
+
     func applicationWillTerminate(_ n: Notification) { monitor.fan.restoreOnQuit() }
 
     /// SwiftUI keeps about 12 MB after the panel closes and there is no way to unload it,
@@ -68,11 +74,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var drawn: [Int] = []
     private func updateLabel() {
         // Redrawing the menu bar is the most expensive part: skip it when nothing visible changed.
-        let now = monitor.cores.map { Int(($0 / 12.5).rounded()) }
+        // Two threads per bar on a Mac with many cores: 24 bars would take half the menu bar.
+        let c = monitor.cores
+        let bars = c.count > 12 ? stride(from: 0, to: c.count - 1, by: 2).map { (c[$0] + c[$0 + 1]) / 2 } : c
+        let now = bars.map { Int(($0 / 12.5).rounded()) }
             + [monitor.cpu, monitor.ramPercent, monitor.temps[0] ?? -1].map { Int($0.rounded()) }
         guard now != drawn else { return }
         drawn = now
-        statusItem.button?.image = LabelDrawer.image(cores: monitor.cores, cpu: monitor.cpu,
+        statusItem.button?.image = LabelDrawer.image(cores: bars, cpu: monitor.cpu,
                                                      ram: monitor.ramPercent, temp: monitor.temps[0])
     }
 
@@ -84,8 +93,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Fits the panel height to the current tab, keeping the top edge in place.
     private func resizePanel() {
         guard let panel, let host, !scrolls, let screen = panel.screen?.visibleFrame else { return }
-        var h = host.fittingSize.height
-        h = min(h, screen.height - 16)
+        let h = host.fittingSize.height
+        if h > screen.height - 16 { close(); open(); return }      // it no longer fits: open it with scrolling
         var f = panel.frame
         let top = f.maxY
         f.size.height = h
@@ -134,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let b = win.convertToScreen(button.convert(button.bounds, to: nil))
         var x = b.midX - size.width / 2
         x = min(max(x, screen.minX + 8), screen.maxX - size.width - 8)
-        p.setFrameOrigin(NSPoint(x: x, y: max(screen.minY + 8, b.minY - size.height - 6)))
+        p.setFrameOrigin(NSPoint(x: x, y: max(screen.minY + 8, min(b.minY, screen.maxY) - size.height - 6)))
         p.orderFrontRegardless()
         p.makeKey()
         panel = p

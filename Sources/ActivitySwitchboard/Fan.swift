@@ -2,15 +2,26 @@ import Foundation
 import AppKit
 import IOKit
 
-struct FanInfo { let rpm: Double; let min: Double; let max: Double }
+struct FanInfo {
+    let rpm: Double; let min: Double; let max: Double
+    var name: String? = nil
+    /// Intel fans never stop, so 0 rpm means that it is unplugged (or broken). Apple silicon does stop them.
+    var silent: Bool { name != nil && rpm < 1 }
+}
 
-/// "MacBook Pro (14-inch, 2023)", or an empty string if the system does not say.
+/// "MacBook Pro (14-inch, 2023)", or "Mac Pro (5,1)" on Intel Macs, which do not know their full name.
 let macModel: String = {
-    let e = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/product")
-    guard e != 0 else { return "" }
-    defer { IOObjectRelease(e) }
-    let d = IORegistryEntryCreateCFProperty(e, "product-name" as CFString, nil, 0)?.takeRetainedValue() as? Data
-    return d.map { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) } ?? ""
+    let e = IORegistryEntryFromPath(0, "IODeviceTree:/product")
+    if e != 0 {
+        defer { IOObjectRelease(e) }
+        if let d = IORegistryEntryCreateCFProperty(e, "product-name" as CFString, nil, 0)?.takeRetainedValue() as? Data {
+            return String(decoding: d.prefix { $0 != 0 }, as: UTF8.self)
+        }
+    }
+    let id = sysctlString("hw.model")
+    let name = id.prefix { !$0.isNumber }
+    let names = ["MacBookAir": "MacBook Air", "MacBookPro": "MacBook Pro", "MacPro": "Mac Pro", "Macmini": "Mac mini", "iMacPro": "iMac Pro"]
+    return "\(names[String(name)] ?? String(name)) (\(id.dropFirst(name.count)))"
 }()
 
 /// Reads the fan (no permission needed) and talks to the privileged helper to change it.
@@ -48,11 +59,37 @@ final class FanController: ObservableObject {
         return lo...hi
     }
 
-    /// Apple only names the fans on laptops: fan 0 is on the left and fan 1 on the right.
+    /// The fans are so different (a Mac Pro) that sharing one speed makes no sense: they share a percentage.
+    var usesPercent: Bool {
+        guard let lo = fans.map(\.max).min(), let hi = fans.map(\.max).max() else { return false }
+        return hi > lo * 1.3
+    }
+
+    /// The shared position, from 0 to 1 between each fan's own limits.
+    var level: Double {
+        zip(targets, fans).map { ($0 - $1.min) / ($1.max - $1.min) }.max() ?? 0
+    }
+    func setLevel(_ v: Double) { targets = fans.map { $0.min + ($0.max - $0.min) * min(max(v, 0), 1) } }
+
+    private func share() {
+        if usesPercent { setLevel(level) } else if let t = targets.max() { setTarget(t, fan: nil) }
+    }
+
+    /// Intel Macs name their fans. Apple silicon does not: on laptops fan 0 is on the left and fan 1 on the right.
     func name(_ i: Int, short: Bool = false) -> String {
         if fans.count == 1 { return L("Fan") }
+        let given = fans.indices.contains(i) ? fans[i].name?.uppercased() ?? "" : ""
+        switch given {
+        case "PCI": return "PCI"
+        case "PS": return short ? L("Power") : L("Power supply")
+        case "EXHAUST": return L("Exhaust")
+        case "INTAKE": return L("Intake")
+        case "BOOSTA": return "CPU A"
+        case "BOOSTB": return "CPU B"
+        default: break
+        }
         if fans.count == 2, model.hasPrefix("MacBook") {
-            return i == 0 ? (short ? L("Left") : L("Left fan")) : (short ? L("Right") : L("Right fan"))
+            return (given.isEmpty ? i == 0 : given.contains("LEFT")) ? (short ? L("Left") : L("Left fan")) : (short ? L("Right") : L("Right fan"))
         }
         return L("Fan %d", i + 1)
     }
@@ -64,12 +101,12 @@ final class FanController: ObservableObject {
 
     func setLinked(_ on: Bool) {
         linked = on
-        if on, let t = targets.max() { setTarget(t, fan: nil); apply() }
+        if on { share(); apply() }
     }
 
     private func targetsFromCurrentSpeed() {
         targets = fans.map { min(max($0.rpm, $0.min), $0.max) }
-        if linked, let t = targets.max() { setTarget(t, fan: nil) }
+        if linked { share() }
     }
 
     init() {
@@ -82,11 +119,11 @@ final class FanController: ObservableObject {
         let n = smc.readByte(SMC.fourCC("FNum")).map(Int.init) ?? 0
         // Same rule as the helper: stop at the first fan that cannot be read, so the numbering matches.
         var found: [FanInfo] = []
-        for i in 0..<min(n, 4) {
+        for i in 0..<min(n, 8) {
             guard let rpm = smc.readFloat(SMC.fourCC("F\(i)Ac")),
                   let lo = smc.readFloat(SMC.fourCC("F\(i)Mn")),
                   let hi = smc.readFloat(SMC.fourCC("F\(i)Mx")), lo > 0, hi > lo, hi < 20000 else { break }
-            found.append(FanInfo(rpm: rpm, min: lo, max: hi))
+            found.append(FanInfo(rpm: rpm, min: lo, max: hi, name: fans.indices.contains(i) ? fans[i].name : smc.fanName(i)))
         }
         if found.count == fans.count || fans.isEmpty { fans = found }   // one bad read must not drop a fan
         if targets.count != fans.count { targetsFromCurrentSpeed() }

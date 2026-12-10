@@ -38,13 +38,14 @@ struct FanView: View {
         .onChange(of: fan.message) { _ in monitor.onResize?() }
     }
 
-    /// One card per fan plus the CPU temperature: in one row up to two fans, in two columns beyond that.
+    /// One card per fan plus the CPU temperature: in one row up to two fans, in three columns beyond that.
     @ViewBuilder private var cards: some View {
         let many = fan.fans.count > 2
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: many ? 2 : fan.fans.count + (monitor.temps[0] == nil ? 0 : 1)), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: many ? 3 : fan.fans.count + (monitor.temps[0] == nil ? 0 : 1)), spacing: 8) {
             ForEach(fan.fans.indices, id: \.self) { i in
-                card(fan.fans.count > 1 ? fan.name(i, short: true) : L("Speed now"), rpmText(fan.fans[i].rpm), L("rpm"),
-                     fan.fans[i].rpm / fan.fans[i].max, Palette.down)
+                let f = fan.fans[i]
+                card(fan.fans.count > 1 ? fan.name(i, short: true) : L("Speed now"), f.silent ? "—" : rpmText(f.rpm), f.silent ? L("No signal") : L("rpm"),
+                     f.rpm / f.max, Palette.down)
             }
             if let t = monitor.temps[0] { card("CPU", "\(Int(t.rounded()))", "°C", t / 105, Palette.temp(t)) }
         }
@@ -64,8 +65,9 @@ struct FanView: View {
                     }
                 }
             }
-            if fan.linked || fan.fans.count == 1 { slider(nil) }
-            else { ForEach(fan.fans.indices, id: \.self) { slider($0) } }
+            if fan.linked && fan.usesPercent { percentSlider }
+            else if fan.linked || fan.fans.count == 1 { slider(nil) }
+            else { ForEach(fan.fans.indices.filter { !fan.fans[$0].silent }, id: \.self) { slider($0) } }
             note(L("Goes back to automatic if you quit the app or the chip gets too hot."))
         }
         .padding(12)
@@ -91,12 +93,32 @@ struct FanView: View {
                 .tint(Palette.cpu)
                 .accessibilityLabel(i == nil ? L("Fan speed") : title)
             }
-            HStack {
-                Text(L("Min. %@", rpmText(range.lowerBound)))
-                Spacer()
-                Text(L("Max. %@", rpmText(range.upperBound)))
+            if fan.fans.count <= 2 {        // with six fans there is no room for the limits
+                HStack {
+                    Text(L("Min. %@", rpmText(range.lowerBound)))
+                    Spacer()
+                    Text(L("Max. %@", rpmText(range.upperBound)))
+                }
+                .font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Palette.sub)
             }
-            .font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Palette.sub)
+        }
+    }
+
+    /// For fans with very different limits: 0 % is the minimum of each one and 100 % its maximum.
+    private var percentSlider: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(L("Chosen speed")).font(.system(size: 12, weight: .semibold))
+                Spacer()
+                Text(percentText(fan.level * 100)).font(.system(size: 14, weight: .bold).monospacedDigit())
+            }
+            if Snapshot.active { sliderPicture(fan.level) } else {
+                Slider(value: Binding(get: { min(max(fan.level, 0), 1) }, set: { fan.setLevel($0) }), in: 0...1) { editing in
+                    if !editing { fan.apply() }
+                }
+                .tint(Palette.cpu)
+                .accessibilityLabel(L("Fan speed"))
+            }
         }
     }
 
@@ -130,7 +152,7 @@ struct FanView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.system(size: 11)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.8)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value).font(.system(size: fan.fans.count == 2 ? 18 : 22, weight: .bold).monospacedDigit()).fixedSize()
+                Text(value).font(.system(size: fan.fans.count > 1 ? 18 : 22, weight: .bold).monospacedDigit()).fixedSize()
                 Text(unit).font(.system(size: 11)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.6)
             }
             Bar(fraction: fraction, color: color)

@@ -112,3 +112,12 @@
 "View on GitHub" = "在 GitHub 上檢視";
 "Update to %@" = "更新至 %@";
 "Download the new version" = "下載新版本";
+"Power" = "電源";
+"Power supply" = "電源供應器";
+"Exhaust" = "排風";
+"Intake" = "進風";
+"No signal" = "無訊號";
+"Graphics" = "圖形處理器";
+"Load" = "負載";
+"Temperature" = "溫度";
+"Clock" = "頻率";

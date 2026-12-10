@@ -112,3 +112,12 @@
 "View on GitHub" = "Ver no GitHub";
 "Update to %@" = "Atualizar para a %@";
 "Download the new version" = "Baixar a nova versão";
+"Power" = "Fonte";
+"Power supply" = "Fonte de alimentação";
+"Exhaust" = "Saída";
+"Intake" = "Entrada";
+"No signal" = "Sem sinal";
+"Graphics" = "Placa gráfica";
+"Load" = "Uso";
+"Temperature" = "Temperatura";
+"Clock" = "Frequência";

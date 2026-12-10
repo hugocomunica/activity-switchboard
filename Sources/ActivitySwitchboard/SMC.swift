@@ -1,6 +1,9 @@
 import Foundation
 import IOKit
 
+/// False on Intel, also when an Intel copy of the app is translated by Rosetta: what counts is the Mac.
+let isAppleSilicon = sysctlInt("hw.optional.arm64") == 1
+
 /// Minimal SMC (System Management Controller) reader for temperatures and fans.
 /// Discovers the keys once at launch and then reads only the chosen ones.
 final class SMC {
@@ -28,7 +31,7 @@ final class SMC {
     private static let fltType = fourCC("flt ")
 
     init?() {
-        let svc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"))
+        let svc = IOServiceGetMatchingService(0, IOServiceMatching("AppleSMC"))
         guard svc != 0 else { return nil }
         defer { IOObjectRelease(svc) }
         guard IOServiceOpen(svc, mach_task_self_, 0, &conn) == kIOReturnSuccess else { return nil }
@@ -55,9 +58,17 @@ final class SMC {
         return o.keyInfo
     }
 
-    /// Reads a float key (temperatures on Apple silicon).
+    /// Reads a number: float on Apple silicon and T2, fixed point ("fpe2", "sp78"...) on other Intel Macs.
+    /// The last digit of the type is how many bits are the fraction.
     func readFloat(_ key: UInt32) -> Double? {
-        guard let i = info(key), i.dataType == Self.fltType else { return nil }
+        guard let i = info(key) else { return nil }
+        if i.dataType != Self.fltType {
+            let kind = i.dataType >> 24, digit = UnicodeScalar(UInt8(i.dataType & 0xff))
+            guard i.dataSize == 2, kind == 0x66 || kind == 0x73, i.dataType >> 16 & 0xff == 0x70,
+                  let bits = Character(digit).hexDigitValue, let b = readBytes(key) else { return nil }
+            let raw = UInt16(b[0]) << 8 | UInt16(b[1])
+            return (kind == 0x73 ? Double(Int16(bitPattern: raw)) : Double(raw)) / Double(1 << bits)
+        }
         var p = Param(); p.key = key; p.keyInfo = i; p.data8 = 5
         guard let o = call(&p) else { return nil }
         let f = withUnsafeBytes(of: o.bytes) { $0.load(as: Float.self) }
@@ -69,6 +80,19 @@ final class SMC {
         guard let i = info(key), i.dataSize == 1 else { return nil }
         var p = Param(); p.key = key; p.keyInfo = i; p.data8 = 5
         return call(&p)?.bytes.0
+    }
+
+    private func readBytes(_ key: UInt32) -> [UInt8]? {
+        guard let i = info(key) else { return nil }
+        var p = Param(); p.key = key; p.keyInfo = i; p.data8 = 5
+        return call(&p).map { withUnsafeBytes(of: $0.bytes) { Array($0.prefix(Int(i.dataSize))) } }
+    }
+
+    /// The name Intel Macs give to a fan: four bytes of data and then the text.
+    func fanName(_ i: Int) -> String? {
+        guard let b = readBytes(Self.fourCC("F\(i)ID")), b.count == 16 else { return nil }
+        let t = String(decoding: b[4...].prefix { $0 != 0 }, as: UTF8.self).trimmingCharacters(in: .whitespaces)
+        return t.isEmpty ? nil : t
     }
 
     /// All keys starting with "T" (temperatures).
@@ -95,6 +119,7 @@ final class Temperatures {
     init() {
         guard let smc else { return }
         let keys = smc.temperatureKeys()
+        if !isAppleSilicon { intel(smc, keys); return }
         // On M3 the performance cores and the GPU are "Tf" instead of "Tp" and "Tg"; the next digit tells them apart.
         let isM3 = !keys.contains { SMC.string($0).hasPrefix("Tp") }
         for k in keys {
@@ -113,9 +138,29 @@ final class Temperatures {
         }
     }
 
+    /// Intel: the first kind of sensor the Mac has, best first (each core, the diode, next to the chip).
+    private func intel(_ smc: SMC, _ keys: [UInt32]) {
+        let names = Set(keys.filter { k in smc.readFloat(k).map { $0 > 5 && $0 < 130 } ?? false }.map(SMC.string))
+        func first(_ patterns: [String], ids: String = "0123456789") -> [UInt32] {
+            for p in patterns {
+                // A and B are the two processors of a Mac Pro. Its "TCAC" is not a temperature but the
+                // margin left before the limit, so they only count for the diode.
+                let all = p == "TC?D" ? ids + "AB" : ids
+                let found = p.contains("?") ? all.map { p.replacingOccurrences(of: "?", with: String($0)) } : [p]
+                let there = found.filter(names.contains)
+                if !there.isEmpty { return there.map(SMC.fourCC) }
+            }
+            return []
+        }
+        groups = [first(["TC?C", "TC?D", "TC?c", "TCXC", "TC?E", "TC?F", "TC?P", "TC?H"]),
+                  first(["TG?D", "TGDD", "TCGC", "TG?P"]),
+                  first(["TH?A", "TH?P", "TH?a"]),
+                  first(["TB?T"])]
+    }
+
     /// Returns [CPU, GPU, SSD, battery]; nil when there is no sensor.
     func read() -> [Double?] {
-        groups.enumerated().map { _, keys in
+        groups.map { keys in
             let vals = keys.compactMap { smc?.readFloat($0) }.filter { $0 > 5 && $0 < 130 }
             guard !vals.isEmpty else { return nil }
             return vals.reduce(0, +) / Double(vals.count)

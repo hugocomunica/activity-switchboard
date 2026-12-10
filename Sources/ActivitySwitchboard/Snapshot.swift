@@ -8,6 +8,7 @@ enum Snapshot {
     static func runIfRequested() {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count else { return }
+        // --intel: sample data of a Mac Pro (with --fans 6) or of a MacBook Air.
         // --fans <n> and --model <name>, with --demo: shows the panel as another Mac would.
         func option(_ k: String) -> String? { args.firstIndex(of: k).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
         let demoFans = option("--fans").flatMap { Int($0) } ?? 1
@@ -34,11 +35,31 @@ enum Snapshot {
             }
             m.inactive = []
             m.fan.fans = [FanInfo(rpm: 2140, min: 1199, max: 7199)]
-            if demoFans != 1 { m.fan.fans = (0..<demoFans).map { FanInfo(rpm: 2140 + 37 * Double($0), min: 1350, max: 5900 + 400 * Double($0)) } }
+            if demoFans == 6 {      // the fans of a Mac Pro from 2010
+                let k: [(String, Double, Double, Double)] = [("PCI", 925, 800, 4500), ("PS", 600, 600, 2800), ("EXHAUST", 600, 600, 2800),
+                                                             ("INTAKE", 600, 600, 2800), ("BOOSTA", 1114, 800, 5200), ("BOOSTB", 1114, 800, 5200)]
+                m.fan.fans = k.map { FanInfo(rpm: $0.1, min: $0.2, max: $0.3, name: $0.0) }
+            } else if demoFans != 1 { m.fan.fans = (0..<demoFans).map { FanInfo(rpm: 2140 + 37 * Double($0), min: 1350, max: 5900 + 400 * Double($0)) } }
+        }
+        if args.contains("--demo"), args.contains("--intel") {
+            let pro = demoFans == 6, g = 1_073_741_824.0
+            m.efficiencyCores = 0
+            m.diskName = L("Disk")
+            m.chip = pro ? "Intel Xeon X5680" : "Intel Core i5-5250U"
+            m.gpus = [pro ? GPUInfo(name: "AMD Radeon RX 580", usage: 46, memoryUsed: 2.9e9, memoryTotal: 8 * g, temperature: 58, clock: 1340)
+                          : GPUInfo(name: "Intel HD Graphics 6000", usage: 22, memoryUsed: 412e6, memoryTotal: nil, temperature: 51, clock: nil)]
+            m.cores = pro ? (0..<24).map { Double(10 + $0 * 37 % 55) } : [48, 19, 41, 16]
+            m.cpu = m.cores.reduce(0, +) / Double(m.cores.count); m.cpuSystem = m.cpu * 0.3; m.cpuUser = m.cpu - m.cpuSystem
+            m.memory = pro ? MemoryInfo(used: 21.4 * g, total: 64 * g) : MemoryInfo(used: 5.2 * g, total: 8 * g)
+            m.disk = pro ? DiskInfo(free: 612e9, total: 1e12) : DiskInfo(free: 98e9, total: 251e9)
+            m.temps = pro ? [52, 58, 34, nil] : [56, 51, 36, 30]
+            m.netDown = (0..<40).map { 2.1e6 + 1.6e6 * sin(Double($0) / 3) }
+            m.netUp = (0..<40).map { 3.2e5 + 2.4e5 * cos(Double($0) / 4) }
+            if !pro { m.fan.fans = [FanInfo(rpm: 2140, min: 1200, max: 6500, name: "Exhaust")] }
         }
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("panel.png"))
-        m.newVersion = "1.3.0"
+        m.newVersion = "1.4.0"
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("update.png"))
         m.newVersion = nil
@@ -65,12 +86,13 @@ enum Snapshot {
         let linked = m.fan.linked
         m.fan.linked = true
         m.fan.targets = m.fan.fans.map { _ in 4000 }
-        if args.contains("--demo") { m.fan.fans = m.fan.fans.enumerated().map { FanInfo(rpm: 4006 - 11 * Double($0.offset), min: $0.element.min, max: $0.element.max) } }
+        if m.fan.usesPercent { m.fan.setLevel(0.4) }
+        if args.contains("--demo") { m.fan.fans = m.fan.fans.enumerated().map { FanInfo(rpm: m.fan.targets[$0.offset] + 6 - 11 * Double($0.offset), min: $0.element.min, max: $0.element.max, name: $0.element.name) } }
         fanShot("manual")
         if m.fan.fans.count > 1 {
             m.fan.linked = false
-            m.fan.targets = m.fan.fans.indices.map { 4000 - 650 * Double($0) }
-            m.fan.fans = zip(m.fan.fans, m.fan.targets).map { FanInfo(rpm: $1 + 6, min: $0.min, max: $0.max) }
+            m.fan.targets = m.fan.fans.indices.map { m.fan.usesPercent ? m.fan.targets[$0] + 90 * Double($0) : 4000 - 650 * Double($0) }
+            m.fan.fans = zip(m.fan.fans, m.fan.targets).map { FanInfo(rpm: $1 + 6, min: $0.min, max: $0.max, name: $0.name) }
             fanShot("separate")
         }
         m.fan.linked = linked
@@ -83,6 +105,18 @@ enum Snapshot {
         exit(0)
     }
     private static func save<V: View>(_ v: V, _ url: URL) {
+        guard #available(macOS 13, *) else {
+            let h = NSHostingView(rootView: v)
+            h.frame = NSRect(origin: .zero, size: h.fittingSize)
+            let w = NSWindow(contentRect: h.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            w.contentView = h
+            h.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            guard let rep = h.bitmapImageRepForCachingDisplay(in: h.bounds) else { return }
+            h.cacheDisplay(in: h.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: url)
+            return
+        }
         let r = ImageRenderer(content: v); r.scale = 2
         guard let cg = r.cgImage else { return }
         let rep = NSBitmapImageRep(cgImage: cg)

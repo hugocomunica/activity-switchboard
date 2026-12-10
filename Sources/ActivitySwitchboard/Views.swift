@@ -1,6 +1,5 @@
 import SwiftUI
 import AppKit
-import ServiceManagement
 
 enum Palette {
     static let cpu = Color(red: 0.039, green: 0.518, blue: 1.0)       // #0A84FF
@@ -34,6 +33,7 @@ struct PanelView: View {
                 rings
                 memorySection
                 coreSection
+                ForEach(monitor.gpus.indices, id: \.self) { gpuSection(monitor.gpus[$0]) }
                 tempSection
                 networkSection
                 topSection
@@ -88,9 +88,9 @@ struct PanelView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 2) {
-                tabButton(L("Monitor"), "gauge.with.dots.needle.33percent", 0)
+                tabButton(L("Monitor"), Symbols.gauge, 0)
                 tabButton(L("Apps"), "square.stack.3d.up", 1)
-                if !monitor.fan.fans.isEmpty { tabButton(L("Fan"), "fan", 2) }     // MacBook Air has none
+                if !monitor.fan.fans.isEmpty { tabButton(L("Fan"), Symbols.fan, 2) }     // a MacBook Air with Apple silicon has none
             }
             .padding(2)
             .background(RoundedRectangle(cornerRadius: 9).fill(Palette.chip))
@@ -151,15 +151,22 @@ struct PanelView: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(Palette.card))
     }
 
+    /// Intel cores are all the same. With many cores there is only room for the number, or not even that.
+    private func coreName(_ i: Int, _ e: Int) -> String {
+        if monitor.cores.count > 24 { return " " }
+        if e == 0 || monitor.cores.count > 16 { return "\(i + 1)" }
+        return i < e ? "E\(i + 1)" : "P\(i - e + 1)"
+    }
+
     private var coreSection: some View {
         let e = monitor.efficiencyCores
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(L("Load per core")).font(.system(size: 12, weight: .semibold))
                 Spacer()
-                Text(L("E efficiency · P performance")).font(.system(size: 10.5)).foregroundStyle(Palette.sub)
+                if e > 0 { Text(L("E efficiency · P performance")).font(.system(size: 10.5)).foregroundStyle(Palette.sub) }
             }
-            HStack(spacing: 5) {
+            HStack(spacing: monitor.cores.count > 12 ? 3 : 5) {
                 ForEach(monitor.cores.indices, id: \.self) { i in
                     let isE = i < e
                     VStack(spacing: 4) {
@@ -172,17 +179,52 @@ struct PanelView: View {
                             }
                         }
                         .frame(height: 24)
-                        Text(isE ? "E\(i + 1)" : "P\(i - e + 1)")
-                            .font(.system(size: 9.5)).foregroundStyle(Palette.sub)
+                        Text(coreName(i, e))
+                            .font(.system(size: monitor.cores.count > 16 ? 8 : 9.5)).lineLimit(1).fixedSize().foregroundStyle(Palette.sub)
                     }
                 }
             }
         }
     }
 
+    /// The graphics card: only what its driver reports, so each Mac shows its own.
+    private func gpuSection(_ g: GPUInfo) -> some View {
+        func cell(_ title: String, _ value: String, _ fraction: Double?, _ color: Color) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.system(size: 10.5)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.8)
+                Text(value).font(.system(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+                Bar(fraction: fraction ?? 0, color: color).opacity(fraction == nil ? 0 : 1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(L("Graphics")).font(.system(size: 12, weight: .semibold))
+                Spacer()
+                Text(g.name).font(.system(size: 10.5)).foregroundStyle(Palette.sub).lineLimit(1)
+            }
+            HStack(spacing: 10) {
+                if let u = g.usage { cell(L("Load"), percentText(u), u / 100, Palette.cpu) }
+                if let m = g.memoryUsed {
+                    cell(L("Memory"), g.memoryTotal.map { L("%@ of %d GB", decimal(gb(m)), Int(gb($0).rounded())) } ?? memText(m),
+                         m / (g.memoryTotal ?? monitor.memory.total), Palette.ram)
+                }
+                if let t = g.temperature { cell(L("Temperature"), "\(Int(t.rounded())) °C", t / 105, Palette.temp(t)) }
+                if let c = g.clock { cell(L("Clock"), "\(Int(c)) MHz", nil, Palette.cpu) }
+            }
+        }
+    }
+
+    private var fanSpeeds: String {
+        let v = monitor.fan.fans.filter { !$0.silent }.map(\.rpm)
+        if v.count > 2, let lo = v.min(), let hi = v.max() { return "\(rpmText(lo))–\(rpmText(hi))" }
+        return v.map { rpmText($0) }.joined(separator: " · ")
+    }
+
     private var tempSection: some View {
-        let names = ["CPU", "GPU", "SSD", L("Battery")]
-        let items = monitor.temps.enumerated().compactMap { i, v in v.map { (names[i], $0) } }
+        let names = ["CPU", "GPU", monitor.diskName, L("Battery")]
+        let shown = monitor.gpus.contains { $0.temperature != nil }      // already in its own section
+        let items = monitor.temps.enumerated().compactMap { i, v in i == 1 && shown ? nil : v.map { (names[i], $0) } }
         return Group {
             if !items.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -190,7 +232,7 @@ struct PanelView: View {
                         Text(L("Temperatures")).font(.system(size: 12, weight: .semibold))
                         Spacer()
                         if !monitor.fan.fans.isEmpty {
-                            Text(L("Fan %@ rpm", monitor.fan.fans.map { rpmText($0.rpm) }.joined(separator: " · "))).font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Palette.sub)
+                            Text(L("Fan %@ rpm", fanSpeeds)).font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Palette.sub)
                         }
                     }
                     HStack(spacing: 10) {
@@ -269,10 +311,8 @@ struct PanelView: View {
                 // ImageRenderer does not draw Menu.
                 if Snapshot.active { gear } else { Menu {
                     Toggle(L("Open at login"), isOn: Binding(
-                        get: { SMAppService.mainApp.status == .enabled },
-                        set: { on in
-                            if on { try? SMAppService.mainApp.register() } else { try? SMAppService.mainApp.unregister() }
-                        }))
+                        get: { LoginItem.enabled },
+                        set: { LoginItem.enabled = $0 }))
                     if FanController.installed {
                         Button(L("Remove the fan component")) { monitor.fan.uninstall() }
                     }
@@ -283,9 +323,7 @@ struct PanelView: View {
                 } label: {
                     gear.contentShape(Rectangle())
                 }
-                // Not .borderlessButton: AppKit draws that label off centre.
-                .menuStyle(.button)
-                .buttonStyle(.plain)
+                .modifier(PlainMenu())
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .accessibilityLabel(L("Settings")) }

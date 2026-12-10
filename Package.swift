@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "ActivitySwitchboard",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v12)],
     targets: [
         // Privileged helper for the fan (plain C, about 50 KB).
         .executableTarget(

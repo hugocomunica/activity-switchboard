@@ -4,13 +4,13 @@
 
 **English** · [Español](README.es.md)
 
-A very light system monitor for the macOS menu bar, for Macs with Apple silicon. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
+A very light system monitor for the macOS menu bar, for Macs with Apple silicon or Intel. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
 
 ![The Monitor, Apps and Fan tabs](docs/screenshot-en.png)
 
 <p align="center"><img src="docs/several-fans-en.png" width="440" alt="Two fans with a different speed for each"></p>
 
-*On Macs with several fans you can set one speed for all or one for each (experimental: only tested in simulation). App names and fan readings in the screenshots are sample data.*
+*On Macs with several fans you can set one speed for all or one for each (on MacBook Pro models this is experimental: only tested in simulation). App names and fan readings in the screenshots are sample data.*
 
 <p align="center">
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Short demo: the menu bar label, the Monitor and Apps tabs and the fan slider"></a><br>
@@ -20,12 +20,26 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon.
 ## Features
 
 - **Menu bar:** per-core CPU bars, RAM and chip temperature.
-- **Monitor:** CPU split into user and system, memory (used, compressed, swap), disk, load per core, temperatures, network traffic and the six busiest processes.
+- **Monitor:** CPU split into user and system, memory (used, compressed, swap), disk, load per core, graphics card (load, memory, temperature and, if the driver reports it, clock), temperatures, network traffic and the six busiest processes.
 - **Apps:** open apps, background programs, apps unused for over 30 minutes and startup items, with CPU and RAM totals. Nothing is closed without asking first.
 - **Fan:** Automatic (default) or Manual with a slider, always within the limits reported by the Mac. On Macs with several fans, one speed for all or one for each.
 - **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
-- **Light:** about 13 MB of memory and 0.2 % of one core with the panel closed, measured on an M2. While the panel is open it uses about 25 MB; a minute after you close it, the app restarts itself in the background to give that memory back.
+- **Light:** about 15 MB of memory and 0.4 % of one core with the panel closed, measured on an M2, and 5 MB and 0.1 % on the two Intel Macs tested. While the panel is open it uses about 30 MB (11 to 14 MB on Intel); a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+
+## On Intel Macs
+
+<p align="center"><img src="docs/intel-mac-pro-en.png" width="640" alt="Monitor and Fan tabs on a Mac Pro with 24 threads, an AMD card and six fans"></p>
+<p align="center"><img src="docs/intel-macbook-air-en.png" width="640" alt="Monitor and Fan tabs on an Intel MacBook Air"></p>
+
+*A Mac Pro (5,1) and a MacBook Air (7,2), with sample data.*
+
+## What changed in 1.3
+
+- It runs on Intel Macs too, and from macOS 12 Monterey. It is the same download for every Mac.
+- Fan control on Intel, with the name each Mac gives to its fans. If they are very different, as in a Mac Pro, the shared slider is a percentage.
+- New graphics section: card, load, memory and temperature.
+- Opening the app again shows the panel, for when the menu bar is full and macOS hides the icon.
 
 ## What changed in 1.2
 
@@ -48,14 +62,17 @@ Much lighter with the panel closed, measured side by side on an M2:
 
 ## Compatibility
 
-Requires Apple silicon and macOS 13 or later. Intel Macs are not supported.
+Requires macOS 12 Monterey or later, on Apple silicon or Intel.
 
 | Mac | Monitor and Apps | Fan control |
 |---|---|---|
 | MacBook Pro 13" M2 | Tested | Tested |
 | Other M1 and M2 Macs with a fan | Should work | Likely, untested |
 | M3 and later | Should work | Experimental, only tested in simulation |
-| MacBook Air | Should work | No fan |
+| MacBook Air with Apple silicon | Should work | No fan |
+| Mac Pro (5,1) from 2010-2012, macOS 12 | Tested | Tested |
+| MacBook Air (7,2) from 2015-2017, macOS 12 | Tested | Tested |
+| Other Intel Macs | Should work | Experimental, untested |
 
 If you try it on another model, please [open an issue](https://github.com/hugocomunica/activity-switchboard/issues/new/choose) and say how it went.
 
@@ -72,7 +89,7 @@ Then follow steps 3 and 4. Or do it by hand:
 1. Download the `.dmg` from the [latest release](https://github.com/hugocomunica/activity-switchboard/releases/latest).
 2. Open it and drag **Activity Switchboard** to Applications.
 3. Open the app. macOS will block it the first time, because it is not notarized by Apple (that requires a paid developer account).
-4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once.
+4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. On macOS 12 it is in **System Preferences > Security & Privacy > General**. You only need to do this once.
 
 The app lives in the menu bar, not in the Dock. If you prefer not to trust a download, build it yourself:
 
@@ -98,7 +115,7 @@ Reading the speed needs no permission. Changing it does, so the first time you c
 The component only accepts fan commands, and only from the user who installed it. It goes back to automatic when:
 
 - you quit the app, or the app stops responding for 20 seconds;
-- the average CPU or GPU temperature stays above 100 °C for a few seconds, or reaches 105 °C (unless the fan is already near full speed);
+- the average CPU or GPU temperature stays above 100 °C for a few seconds, or reaches 105 °C (unless the fan is already near full speed). On Intel it looks at the hottest sensor, and a Mac Pro has lower limits: 85 °C for the processors, 95 °C for the chipset and 90 °C for the power supply;
 - the temperature cannot be read, or macOS keeps taking control back.
 
 ## Network use
