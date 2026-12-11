@@ -21,6 +21,17 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-es.mp4">Descargar el vídeo con sonido (25 s)</a>
 </p>
 
+## Privacidad
+
+**Tu privacidad va ante todo. Esta app no recopila ni un kilobyte sobre ti.** No tenemos ningún interés en saber quién eres ni qué haces con tu Mac.
+
+- Sin analíticas, sin contadores de uso, sin anuncios y sin cuenta.
+- Todo lo que lee (apps, procesos, temperaturas, velocidad de la red) se queda en tu Mac y solo sirve para enseñártelo.
+- Su única conexión es una pregunta a GitHub: ¿cuál es la última versión? La hace al abrir el panel, como mucho una vez al día, para poder enseñarte el enlace «Actualizar». No descarga ni instala nada por su cuenta.
+- Como con cualquier página web, GitHub ve tu dirección IP. En la versión 1.3 ve también los datos que macOS añade a cualquier conexión: el nombre y la versión de la app, la versión del sistema y tu idioma. Nada sobre tus apps ni sobre cómo usas el Mac, y nada de esto nos llega a nosotros.
+
+No hace falta que te fíes de nuestra palabra: el código es abierto y la única conexión está en [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
+
 ## Qué hace
 
 - **Barra de menús:** barras de CPU por núcleo, RAM y temperatura del chip.
@@ -116,10 +127,6 @@ Solo acepta órdenes del ventilador, y solo del usuario que lo instaló. Vuelve 
 - no puede leer la temperatura, o macOS recupera el control una y otra vez.
 
 Si cambias `main.c`, sube `VERSION` ahí y `version` en `Fan.swift` para que la app pida reinstalarlo.
-
-## Uso de internet
-
-Al abrir el panel, como mucho una vez al día, la app pregunta a GitHub cuál es la última versión. No envía ningún dato tuyo ni de tu Mac. Es su única conexión.
 
 ## Traducciones
 

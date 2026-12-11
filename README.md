@@ -21,6 +21,17 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4">Download the video with sound (26 s)</a>
 </p>
 
+## Privacy
+
+**Your privacy comes first. This app does not collect a single kilobyte about you.** We have no interest in knowing who you are or what you do with your Mac.
+
+- No analytics, no usage counters, no ads, no account.
+- Everything it reads (apps, processes, temperatures, network speed) stays on your Mac and is only used to show it to you.
+- Its only connection is a question to GitHub: which is the latest version? It asks when you open the panel, at most once a day, so it can show you the "Update" link. It downloads and installs nothing by itself.
+- As with any web page, GitHub sees your IP address. In version 1.3 it also sees the details macOS adds to any connection: the name and version of the app, the version of the system and your language. Nothing about your apps or how you use your Mac, and nothing of this reaches us.
+
+You do not have to take our word for it: the code is open, and the only connection is in [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
+
 ## Features
 
 - **Menu bar:** per-core CPU bars, RAM and chip temperature.
@@ -114,10 +125,6 @@ The component only accepts fan commands, and only from the user who installed it
 - you quit the app, or the app stops responding for 20 seconds;
 - the average CPU or GPU temperature stays above 100 °C for a few seconds, or reaches 105 °C (unless the fan is already near full speed). On Intel it looks at the hottest sensor, and a Mac Pro has lower limits: 85 °C for the processors, 95 °C for the chipset and 90 °C for the power supply;
 - the temperature cannot be read, or macOS keeps taking control back.
-
-## Network use
-
-When you open the panel, at most once a day, the app asks GitHub for the number of the latest version. It sends no data about you or your Mac. That is its only connection.
 
 ## Translations
 
