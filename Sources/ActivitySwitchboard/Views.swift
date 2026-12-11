@@ -39,6 +39,8 @@ struct PanelView: View {
                 topSection
             } else if monitor.tab == 1 {
                 ProcessesView(monitor: monitor)
+            } else if monitor.tab == 3 {
+                PrivacyView { monitor.tab = 0 }
             } else {
                 FanView(monitor: monitor, fan: monitor.fan)
             }
@@ -313,9 +315,13 @@ struct PanelView: View {
                     Toggle(L("Open at login"), isOn: Binding(
                         get: { LoginItem.enabled },
                         set: { LoginItem.enabled = $0 }))
+                    Toggle(L("Check for new versions"), isOn: Binding(
+                        get: { Updates.enabled },
+                        set: { Updates.enabled = $0; monitor.checkVersion() }))
                     if FanController.installed {
                         Button(L("Remove the fan component")) { monitor.fan.uninstall() }
                     }
+                    Button(L("Privacy")) { monitor.tab = 3 }
                     Button(L("View on GitHub")) { open(Updates.repo) }
                     if let v = monitor.newVersion { Button(L("Update to %@", v)) { open(Updates.download) } }
                     Divider()

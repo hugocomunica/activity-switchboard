@@ -121,3 +121,16 @@
 "Load" = "Charge";
 "Temperature" = "Température";
 "Clock" = "Fréquence";
+"Check for new versions" = "Rechercher les nouvelles versions";
+"Privacy" = "Confidentialité";
+"Your privacy comes first" = "Votre vie privée avant tout";
+"We do not collect a single kilobyte about you." = "Nous ne collectons pas un seul kilo-octet sur vous.";
+"No analytics, ads or account" = "Sans statistiques, publicité ni compte";
+"We have no interest in knowing who you are or what you do with your Mac." = "Nous n’avons aucun intérêt à savoir qui vous êtes ni ce que vous faites avec votre Mac.";
+"Everything stays on your Mac" = "Tout reste sur votre Mac";
+"Apps, processes and temperatures are read only to show them to you." = "Les apps, les processus et les températures ne sont lus que pour vous les montrer.";
+"Only one connection" = "Une seule connexion";
+"At most once a day it asks GitHub for the latest version. GitHub sees your IP address, as with any web page. You can turn it off from the gear." = "Au maximum une fois par jour, elle demande à GitHub quelle est la dernière version. GitHub voit votre adresse IP, comme pour toute page web. Vous pouvez la désactiver depuis la roue dentée.";
+"Open source" = "Code source ouvert";
+"Anyone can check it on GitHub." = "Tout le monde peut le vérifier sur GitHub.";
+"Got it" = "Compris";

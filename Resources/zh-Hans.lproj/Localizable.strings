@@ -121,3 +121,16 @@
 "Load" = "负载";
 "Temperature" = "温度";
 "Clock" = "频率";
+"Check for new versions" = "检查新版本";
+"Privacy" = "隐私";
+"Your privacy comes first" = "你的隐私至上";
+"We do not collect a single kilobyte about you." = "我们不会收集关于你的任何数据，哪怕 1 KB。";
+"No analytics, ads or account" = "没有统计分析、广告或账户";
+"We have no interest in knowing who you are or what you do with your Mac." = "我们无意了解你是谁，也无意了解你用 Mac 做什么。";
+"Everything stays on your Mac" = "一切都留在你的 Mac 上";
+"Apps, processes and temperatures are read only to show them to you." = "读取 App、进程和温度只是为了显示给你看。";
+"Only one connection" = "仅有一个连接";
+"At most once a day it asks GitHub for the latest version. GitHub sees your IP address, as with any web page. You can turn it off from the gear." = "每天最多一次向 GitHub 查询最新版本。与访问任何网页一样，GitHub 会看到你的 IP 地址。你可以在齿轮菜单中关闭。";
+"Open source" = "开源";
+"Anyone can check it on GitHub." = "任何人都可以在 GitHub 上查证。";
+"Got it" = "知道了";

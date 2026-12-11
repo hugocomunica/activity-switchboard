@@ -121,3 +121,16 @@
 "Load" = "Load";
 "Temperature" = "Temperature";
 "Clock" = "Clock";
+"Check for new versions" = "Check for new versions";
+"Privacy" = "Privacy";
+"Your privacy comes first" = "Your privacy comes first";
+"We do not collect a single kilobyte about you." = "We do not collect a single kilobyte about you.";
+"No analytics, ads or account" = "No analytics, ads or account";
+"We have no interest in knowing who you are or what you do with your Mac." = "We have no interest in knowing who you are or what you do with your Mac.";
+"Everything stays on your Mac" = "Everything stays on your Mac";
+"Apps, processes and temperatures are read only to show them to you." = "Apps, processes and temperatures are read only to show them to you.";
+"Only one connection" = "Only one connection";
+"At most once a day it asks GitHub for the latest version. GitHub sees your IP address, as with any web page. You can turn it off from the gear." = "At most once a day it asks GitHub for the latest version. GitHub sees your IP address, as with any web page. You can turn it off from the gear.";
+"Open source" = "Open source";
+"Anyone can check it on GitHub." = "Anyone can check it on GitHub.";
+"Got it" = "Got it";

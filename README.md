@@ -27,8 +27,10 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 
 - No analytics, no usage counters, no ads, no account.
 - Everything it reads (apps, processes, temperatures, network speed) stays on your Mac and is only used to show it to you.
-- Its only connection is a question to GitHub: which is the latest version? It asks when you open the panel, at most once a day, so it can show you the "Update" link. It downloads and installs nothing by itself.
-- As with any web page, GitHub sees your IP address. In version 1.3 it also sees the details macOS adds to any connection: the name and version of the app, the version of the system and your language. Nothing about your apps or how you use your Mac, and nothing of this reaches us.
+- Its only connection is a question to GitHub: which is the latest version? It asks when you open the panel, at most once a day, so it can show you the "Update" link. It downloads and installs nothing by itself. You can turn it off from the gear menu, with **Check for new versions**.
+- As with any web page, GitHub sees your IP address. The request only carries the name of the app. Until version 1.3.0, macOS also added the version of the app, the version of the system and your language. It has never included anything about your apps or how you use your Mac, and nothing of this reaches us.
+
+The app explains this too: open the gear menu and choose **Privacy**.
 
 You do not have to take our word for it: the code is open, and the only connection is in [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
 
@@ -41,6 +43,11 @@ You do not have to take our word for it: the code is open, and the only connecti
 - **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
 - **Light:** about 15 MB of memory and 0.4 % of one core with the panel closed, measured on an M2, and 5 MB and 0.1 % on the two Intel Macs tested. While the panel is open it uses about 30 MB (11 to 14 MB on Intel); a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+
+## What changed in 1.3.1
+
+- New Privacy page in the gear menu.
+- The check for new versions can be turned off from the gear menu, and it no longer sends the version of the app, the version of the system or your language.
 
 ## What changed in 1.3
 

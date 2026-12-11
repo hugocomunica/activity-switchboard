@@ -90,6 +90,8 @@ enum Snapshot {
             save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
                  dir.appendingPathComponent("fan-\(name).png"))
         }
+        m.tab = 3
+        fanShot("privacy")
         m.tab = 2
         fanShot("auto")
         m.fan.askInstall = true; fanShot("install"); m.fan.askInstall = false

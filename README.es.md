@@ -27,8 +27,10 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 - Sin analíticas, sin contadores de uso, sin anuncios y sin cuenta.
 - Todo lo que lee (apps, procesos, temperaturas, velocidad de la red) se queda en tu Mac y solo sirve para enseñártelo.
-- Su única conexión es una pregunta a GitHub: ¿cuál es la última versión? La hace al abrir el panel, como mucho una vez al día, para poder enseñarte el enlace «Actualizar». No descarga ni instala nada por su cuenta.
-- Como con cualquier página web, GitHub ve tu dirección IP. En la versión 1.3 ve también los datos que macOS añade a cualquier conexión: el nombre y la versión de la app, la versión del sistema y tu idioma. Nada sobre tus apps ni sobre cómo usas el Mac, y nada de esto nos llega a nosotros.
+- Su única conexión es una pregunta a GitHub: ¿cuál es la última versión? La hace al abrir el panel, como mucho una vez al día, para poder enseñarte el enlace «Actualizar». No descarga ni instala nada por su cuenta. Puedes desactivarla en el engranaje, con **Buscar versiones nuevas**.
+- Como con cualquier página web, GitHub ve tu dirección IP. La consulta solo lleva el nombre de la app. Hasta la versión 1.3.0, macOS añadía también la versión de la app, la del sistema y tu idioma. Nunca ha incluido nada sobre tus apps ni sobre cómo usas el Mac, y nada de esto nos llega a nosotros.
+
+La app también lo explica: abre el engranaje y elige **Privacidad**.
 
 No hace falta que te fíes de nuestra palabra: el código es abierto y la única conexión está en [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
 
@@ -41,6 +43,11 @@ No hace falta que te fíes de nuestra palabra: el código es abierto y la única
 - **Actualizaciones:** la versión está al pie del panel y se convierte en un enlace para actualizar cuando hay una nueva. No descarga nada por su cuenta.
 - **Ligera:** unos 15 MB de memoria y un 0,4 % de un núcleo con el panel cerrado, medido en un M2, y 5 MB y un 0,1 % en los dos Mac Intel probados. Con el panel abierto usa unos 30 MB (de 11 a 14 MB en Intel); un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
 - **Idiomas:** español, inglés, francés, alemán, italiano, portugués y chino (simplificado y tradicional). Sigue el idioma del Mac.
+
+## Qué cambia en la 1.3.1
+
+- Pantalla nueva de privacidad en el engranaje.
+- La búsqueda de versiones nuevas se puede desactivar en el engranaje, y ya no envía la versión de la app, la del sistema ni tu idioma.
 
 ## Qué cambia en la 1.3
 

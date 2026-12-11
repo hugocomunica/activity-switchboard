@@ -150,8 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.host = host
         button.highlight(true)
         monitor.panelOpen = true
-        monitor.newVersion = Updates.available
-        Updates.check { [weak monitor] in monitor?.newVersion = Updates.available }
+        monitor.checkVersion()
 
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             Task { @MainActor in

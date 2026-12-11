@@ -18,7 +18,7 @@ final class Monitor: ObservableObject {
     private let net = NetworkSampler()
     var onUpdate: (() -> Void)?
     var onResize: (() -> Void)?
-    @Published var tab = 0              // 0 Monitor, 1 Apps, 2 Fan
+    @Published var tab = 0              // 0 Monitor, 1 Apps, 2 Fan, 3 Privacy (from the gear menu)
     @Published var newVersion: String? = nil     // on GitHub, if newer than this one
     @Published var processTab = 0       // 0 Open, 1 Background, 2 Unused, 3 Startup
     @Published var groups: [AppGroup] = []
@@ -46,6 +46,11 @@ final class Monitor: ObservableObject {
             schedule()
             if panelOpen { procSampler.reset(); _ = procSampler.sample(); refresh(full: true) }
         }
+    }
+
+    func checkVersion() {
+        newVersion = Updates.available
+        Updates.check { [weak self] in self?.newVersion = Updates.available }
     }
 
     init() {
