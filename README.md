@@ -4,6 +4,8 @@
 
 **English** · [Español](README.es.md)
 
+[![Downloads](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=downloads&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases)
+
 A very light system monitor for the macOS menu bar, for Macs with Apple silicon or Intel. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
 
 **Apple silicon** (MacBook Pro)

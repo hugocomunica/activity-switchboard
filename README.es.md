@@ -4,6 +4,8 @@
 
 [English](README.md) · **Español**
 
+[![Descargas](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=descargas&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases)
+
 Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple o Intel. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
 
 **Chip de Apple** (MacBook Pro)
