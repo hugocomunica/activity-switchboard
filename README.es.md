@@ -10,7 +10,7 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 **Chip de Apple** (MacBook Pro)
 
-![Las pestañas Monitor, Apps y Ventilador en un Mac con chip de Apple](docs/apple-silicon-es.png)
+![Las pestañas Monitor, Apps, Ventilador y Batería en un MacBook Pro con chip de Apple](docs/apple-silicon-es.png)
 
 **Intel** (Mac Pro)
 
@@ -29,7 +29,7 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 - Sin analíticas, sin contadores de uso, sin anuncios y sin cuenta.
 - Todo lo que lee (apps, procesos, temperaturas, velocidad de la red) se queda en tu Mac y solo sirve para enseñártelo.
-- Su única conexión es una pregunta a GitHub: ¿cuál es la última versión? La hace al abrir el panel, como mucho una vez al día, para poder enseñarte el enlace «Actualizar». No descarga ni instala nada por su cuenta. Puedes desactivarla en el engranaje, con **Buscar versiones nuevas**.
+- Su única conexión es una pregunta a GitHub: ¿cuál es la última versión? La hace al abrir el panel, como mucho una vez al día, para poder enseñarte el enlace «Actualizar». No descarga ni instala nada por su cuenta. Puedes desactivarla en el engranaje, dentro de **Configuración**, con **Buscar versiones nuevas**.
 - Como con cualquier página web, GitHub ve tu dirección IP. La consulta solo lleva el nombre de la app. Hasta la versión 1.3.0, macOS añadía también la versión de la app, la del sistema y tu idioma. Nunca ha incluido nada sobre tus apps ni sobre cómo usas el Mac, y nada de esto nos llega a nosotros.
 
 La app también lo explica: abre el engranaje y elige **Privacidad**.
@@ -38,13 +38,20 @@ No hace falta que te fíes de nuestra palabra: el código es abierto y la única
 
 ## Qué hace
 
-- **Barra de menús:** barras de CPU por núcleo, RAM y temperatura del chip.
+- **Barra de menús:** barras de CPU por núcleo, RAM y temperatura del chip. Cada cifra se pone amarilla si es alta y roja si es muy alta, y puedes quitar el color a cada una.
 - **Monitor:** CPU separada en usuario y sistema, memoria (usada, comprimida y en disco), disco, carga por núcleo, tarjeta gráfica (uso, memoria, temperatura y, si el controlador la da, frecuencia), temperaturas, tráfico de red y los seis procesos que más consumen.
 - **Apps:** apps abiertas, programas en segundo plano, apps sin usar desde hace más de 30 minutos y elementos de arranque, con totales de CPU y RAM. No cierra nada sin preguntar antes.
 - **Ventilador:** Automático (por defecto) o Manual con una barra, siempre dentro de los límites que indica el Mac. Si el Mac tiene varios ventiladores, una velocidad para todos o una para cada uno.
+- **Batería:** en los portátiles, carga, salud respecto a su capacidad original, ciclos de carga, temperatura y potencia.
 - **Actualizaciones:** la versión está al pie del panel y se convierte en un enlace para actualizar cuando hay una nueva. No descarga nada por su cuenta.
 - **Ligera:** unos 15 MB de memoria y un 0,4 % de un núcleo con el panel cerrado, medido en un M2, y 5 MB y un 0,1 % en los dos Mac Intel probados. Con el panel abierto usa unos 30 MB (de 11 a 14 MB en Intel); un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
 - **Idiomas:** español, inglés, francés, alemán, italiano, portugués y chino (simplificado y tradicional). Sigue el idioma del Mac.
+
+## Qué cambia en la 1.4
+
+- Colores en la barra de menús: blanco si es normal, amarillo si es alto y rojo si es muy alto. Se pueden quitar por separado en CPU, memoria y temperatura.
+- Pestaña nueva de batería en los portátiles, con la misma salud que indica Ajustes del Sistema en el Mac probado.
+- Pantalla nueva de Configuración en el engranaje, con las opciones que antes estaban en el menú.
 
 ## Qué cambia en la 1.3.1
 
@@ -121,7 +128,7 @@ cd activity-switchboard
 open "Activity Switchboard.app"
 ```
 
-Para que se abra con el Mac, muévela a Aplicaciones y activa "Abrir al iniciar sesión" desde el engranaje.
+Para que se abra con el Mac, muévela a Aplicaciones y activa "Abrir al iniciar sesión" en el engranaje, dentro de Configuración.
 
 ## Sobre el control del ventilador
 

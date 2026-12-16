@@ -10,7 +10,7 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 
 **Apple silicon** (MacBook Pro)
 
-![The Monitor, Apps and Fan tabs on an Apple silicon Mac](docs/apple-silicon-en.png)
+![The Monitor, Apps, Fan and Battery tabs on an Apple silicon MacBook Pro](docs/apple-silicon-en.png)
 
 **Intel** (Mac Pro)
 
@@ -29,7 +29,7 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 
 - No analytics, no usage counters, no ads, no account.
 - Everything it reads (apps, processes, temperatures, network speed) stays on your Mac and is only used to show it to you.
-- Its only connection is a question to GitHub: which is the latest version? It asks when you open the panel, at most once a day, so it can show you the "Update" link. It downloads and installs nothing by itself. You can turn it off from the gear menu, with **Check for new versions**.
+- Its only connection is a question to GitHub: which is the latest version? It asks when you open the panel, at most once a day, so it can show you the "Update" link. It downloads and installs nothing by itself. You can turn it off from the gear menu, in **Settings**, with **Check for new versions**.
 - As with any web page, GitHub sees your IP address. The request only carries the name of the app. Until version 1.3.0, macOS also added the version of the app, the version of the system and your language. It has never included anything about your apps or how you use your Mac, and nothing of this reaches us.
 
 The app explains this too: open the gear menu and choose **Privacy**.
@@ -38,13 +38,20 @@ You do not have to take our word for it: the code is open, and the only connecti
 
 ## Features
 
-- **Menu bar:** per-core CPU bars, RAM and chip temperature.
+- **Menu bar:** per-core CPU bars, RAM and chip temperature. Each figure turns yellow when it is high and red when it is very high, and you can turn the colour off for each one.
 - **Monitor:** CPU split into user and system, memory (used, compressed, swap), disk, load per core, graphics card (load, memory, temperature and, if the driver reports it, clock), temperatures, network traffic and the six busiest processes.
 - **Apps:** open apps, background programs, apps unused for over 30 minutes and startup items, with CPU and RAM totals. Nothing is closed without asking first.
 - **Fan:** Automatic (default) or Manual with a slider, always within the limits reported by the Mac. On Macs with several fans, one speed for all or one for each.
+- **Battery:** on laptops, charge, health compared with its original capacity, charge cycles, temperature and power.
 - **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
 - **Light:** about 15 MB of memory and 0.4 % of one core with the panel closed, measured on an M2, and 5 MB and 0.1 % on the two Intel Macs tested. While the panel is open it uses about 30 MB (11 to 14 MB on Intel); a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+
+## What changed in 1.4
+
+- Colours in the menu bar: white when normal, yellow when high and red when very high. CPU, memory and temperature can be turned off one by one.
+- New Battery tab on laptops, with the same health figure as System Settings on the Mac tested.
+- New Settings page in the gear menu, with the options that were in the menu.
 
 ## What changed in 1.3.1
 
@@ -121,7 +128,7 @@ cd activity-switchboard
 open "Activity Switchboard.app"
 ```
 
-To start it with your Mac, move it to Applications and turn on "Open at login" in the gear menu.
+To start it with your Mac, move it to Applications and turn on "Open at login" in the gear menu, under Settings.
 
 ## About the fan control
 

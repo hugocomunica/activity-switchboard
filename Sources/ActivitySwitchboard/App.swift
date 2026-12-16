@@ -33,6 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         monitor.onUpdate = { [weak self] in self?.updateLabel() }
         monitor.onResize = { [weak self] in DispatchQueue.main.async { self?.resizePanel() } }
         updateLabel()
+        // A label with colours is not tinted by macOS: redraw it when the menu bar changes between light and dark.
+        appearance = statusItem.button?.observe(\.effectiveAppearance) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.updateLabel() }
+        }
         monitor.fan.resetOnLaunch()
     }
 
@@ -72,17 +76,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private var drawn: [Int] = []
+    private var levels = [0, 0, 0]       // colour of CPU, RAM and TEMP
+    private var appearance: NSKeyValueObservation?
     private func updateLabel() {
         // Redrawing the menu bar is the most expensive part: skip it when nothing visible changed.
         // Two threads per bar on a Mac with many cores: 24 bars would take half the menu bar.
         let c = monitor.cores
         let bars = c.count > 12 ? stride(from: 0, to: c.count - 1, by: 2).map { (c[$0] + c[$0 + 1]) / 2 } : c
+        let values = [monitor.cpu, monitor.ramPercent, monitor.temps[0]]
+        levels = zip(Gauge.allCases, zip(values, levels)).map { $0.level($1.0, previous: $1.1) }
+        let dark = statusItem.button?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) != .aqua
         let now = bars.map { Int(($0 / 12.5).rounded()) }
-            + [monitor.cpu, monitor.ramPercent, monitor.temps[0] ?? -1].map { Int($0.rounded()) }
+            + [monitor.cpu, monitor.ramPercent, monitor.temps[0] ?? -1].map { Int($0.rounded()) } + levels + [dark ? 1 : 0]
         guard now != drawn else { return }
         drawn = now
         statusItem.button?.image = LabelDrawer.image(cores: bars, cpu: monitor.cpu,
-                                                     ram: monitor.ramPercent, temp: monitor.temps[0])
+                                                     ram: monitor.ramPercent, temp: monitor.temps[0], levels: levels, dark: dark)
     }
 
     @objc private func toggle() { panel == nil ? open() : close() }
@@ -173,16 +182,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Draws the menu bar label as a template image (macOS tints it to match the background).
+/// Draws the menu bar label as a template image (macOS tints it to match the background), or in colour if a figure is high.
 enum LabelDrawer {
     private static let small = NSFont.systemFont(ofSize: 7.5, weight: .semibold)
     private static let big = NSFont.monospacedDigitSystemFont(ofSize: 10.5, weight: .semibold)
 
-    static func image(cores: [Double], cpu: Double, ram: Double, temp: Double?) -> NSImage {
+    /// Yellow and red. On a light menu bar they are darker, to be readable.
+    private static func color(_ level: Int, dark: Bool) -> NSColor {
+        level == 2 ? (dark ? NSColor(red: 1, green: 0.35, blue: 0.31, alpha: 1) : NSColor(red: 0.80, green: 0.05, blue: 0.03, alpha: 1))
+                   : (dark ? NSColor(red: 1, green: 0.84, blue: 0.04, alpha: 1) : NSColor(red: 0.62, green: 0.40, blue: 0, alpha: 1))
+    }
+
+    static func image(cores: [Double], cpu: Double, ram: Double, temp: Double?, levels: [Int] = [0, 0, 0], dark: Bool = true) -> NSImage {
+        let plain = levels.allSatisfy { $0 == 0 }, base: NSColor = plain || !dark ? .black : .white
         var stats = [("CPU", "\(Int(cpu.rounded()))%"), ("RAM", "\(Int(ram.rounded()))%")]
         if let temp { stats.append(("TEMP", "\(Int(temp.rounded()))°")) }
-        let titleAttr: [NSAttributedString.Key: Any] = [.font: small, .foregroundColor: NSColor.black.withAlphaComponent(0.7)]
-        let valueAttr: [NSAttributedString.Key: Any] = [.font: big, .foregroundColor: NSColor.black]
+        let titleAttr: [NSAttributedString.Key: Any] = [.font: small, .foregroundColor: base.withAlphaComponent(0.7)]
+        let valueAttr: [NSAttributedString.Key: Any] = [.font: big, .foregroundColor: base]
         let widths = stats.map { max(($0.0 as NSString).size(withAttributes: titleAttr).width,
                                      ($0.1 as NSString).size(withAttributes: valueAttr).width) }
         let barsW = CGFloat(cores.count) * 3.5
@@ -190,7 +206,7 @@ enum LabelDrawer {
         let h: CGFloat = 22
 
         let img = NSImage(size: NSSize(width: width, height: h), flipped: false) { _ in
-            NSColor.black.setFill()
+            base.setFill()
             var x: CGFloat = 2
             for c in cores {
                 let bh = max(2, CGFloat(c) / 100 * 14)
@@ -199,13 +215,15 @@ enum LabelDrawer {
             }
             for (i, s) in stats.enumerated() {
                 x += 7
-                (s.0 as NSString).draw(at: NSPoint(x: x, y: 11.5), withAttributes: titleAttr)
-                (s.1 as NSString).draw(at: NSPoint(x: x, y: -0.5), withAttributes: valueAttr)
+                var t = titleAttr, v = valueAttr
+                if levels[i] > 0 { t[.foregroundColor] = color(levels[i], dark: dark); v[.foregroundColor] = t[.foregroundColor] }
+                (s.0 as NSString).draw(at: NSPoint(x: x, y: 11.5), withAttributes: t)
+                (s.1 as NSString).draw(at: NSPoint(x: x, y: -0.5), withAttributes: v)
                 x += ceil(widths[i])
             }
             return true
         }
-        img.isTemplate = true
+        img.isTemplate = plain
         return img
     }
 }

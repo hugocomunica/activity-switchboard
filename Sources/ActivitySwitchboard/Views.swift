@@ -7,6 +7,7 @@ enum Palette {
     static let disk = Color(red: 1.0, green: 0.624, blue: 0.039)      // #FF9F0A
     static let ok = Color(red: 0.188, green: 0.820, blue: 0.345)      // #30D158
     static let warn = disk
+    static let alert = Color(red: 1.0, green: 0.839, blue: 0.039)     // #FFD60A
     static let hot = Color(red: 1.0, green: 0.271, blue: 0.227)       // #FF453A
     static let sub = Color(red: 0.659, green: 0.659, blue: 0.702)     // #A8A8B3
     static let card = Color.white.opacity(0.06)
@@ -41,6 +42,10 @@ struct PanelView: View {
                 ProcessesView(monitor: monitor)
             } else if monitor.tab == 3 {
                 PrivacyView { monitor.tab = 0 }
+            } else if monitor.tab == 5, let b = monitor.battery {
+                BatteryView(b: b)
+            } else if monitor.tab == 4 {
+                SettingsView(monitor: monitor)
             } else {
                 FanView(monitor: monitor, fan: monitor.fan)
             }
@@ -75,11 +80,14 @@ struct PanelView: View {
 
     private func tabButton(_ title: String, _ symbol: String, _ index: Int) -> some View {
         Button { monitor.tab = index } label: {
-            HStack(spacing: 5) {
-                Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
-                Text(title).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            // Four tabs need smaller text.
+            let four = monitor.battery != nil && !monitor.fan.fans.isEmpty
+            HStack(spacing: four ? 4 : 5) {
+                Image(systemName: symbol).font(.system(size: four ? 10 : 11, weight: .semibold))
+                Text(title).font(.system(size: four ? 12 : 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).fixedSize(horizontal: four, vertical: false)
             }
             .foregroundStyle(monitor.tab == index ? Color.white : Palette.sub)
+            .padding(.horizontal, four ? 6 : 0)
             .frame(maxWidth: .infinity).frame(height: 24)
             .background(RoundedRectangle(cornerRadius: 7).fill(monitor.tab == index ? Palette.cpu.opacity(0.85) : .clear))
             .contentShape(Rectangle())
@@ -93,6 +101,7 @@ struct PanelView: View {
                 tabButton(L("Monitor"), Symbols.gauge, 0)
                 tabButton(L("Apps"), "square.stack.3d.up", 1)
                 if !monitor.fan.fans.isEmpty { tabButton(L("Fan"), Symbols.fan, 2) }     // a MacBook Air with Apple silicon has none
+                if monitor.battery != nil { tabButton(L("Battery"), "battery.75", 5) }
             }
             .padding(2)
             .background(RoundedRectangle(cornerRadius: 9).fill(Palette.chip))
@@ -300,7 +309,7 @@ struct PanelView: View {
     }
 
     private var gear: some View {
-        Image(systemName: "gearshape").font(.system(size: 13)).frame(width: 36, height: 32).background(RoundedRectangle(cornerRadius: 8).fill(Palette.chip))
+        Image(systemName: "gearshape").font(.system(size: 16)).frame(width: 40, height: 32).background(RoundedRectangle(cornerRadius: 8).fill(Palette.chip))
     }
 
     private var footer: some View {
@@ -312,15 +321,7 @@ struct PanelView: View {
 
                 // ImageRenderer does not draw Menu.
                 if Snapshot.active { gear } else { Menu {
-                    Toggle(L("Open at login"), isOn: Binding(
-                        get: { LoginItem.enabled },
-                        set: { LoginItem.enabled = $0 }))
-                    Toggle(L("Check for new versions"), isOn: Binding(
-                        get: { Updates.enabled },
-                        set: { Updates.enabled = $0; monitor.checkVersion() }))
-                    if FanController.installed {
-                        Button(L("Remove the fan component")) { monitor.fan.uninstall() }
-                    }
+                    Button(L("Settings…")) { monitor.tab = 4 }
                     Button(L("Privacy")) { monitor.tab = 3 }
                     Button(L("View on GitHub")) { open(Updates.repo) }
                     if let v = monitor.newVersion { Button(L("Update to %@", v)) { open(Updates.download) } }

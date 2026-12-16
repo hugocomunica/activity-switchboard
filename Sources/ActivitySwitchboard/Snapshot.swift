@@ -48,6 +48,8 @@ enum Snapshot {
             m.memory = MemoryInfo(used: 9.8 * g, total: 16 * g, compressed: 1.9 * g, swap: 0.4 * g)
             m.disk = DiskInfo(free: 214e9, total: 494e9)
             m.temps = [48, 45, 35, 29]
+            m.battery = BatteryInfo(charge: 78, health: 91, capacity: (4644, 5103), cycles: 214, designCycles: 1000,
+                                    minutes: 372, temperature: 29, watts: -7.4)
             m.gpus = [GPUInfo(name: "Apple M2", usage: 27, memoryUsed: 734e6, memoryTotal: nil, temperature: 45, clock: nil)]
             m.netDown = (0..<40).map { 2.1e6 + 1.6e6 * sin(Double($0) / 3) }
             m.netUp = (0..<40).map { 3.2e5 + 2.4e5 * cos(Double($0) / 4) }
@@ -55,6 +57,8 @@ enum Snapshot {
         if args.contains("--demo"), args.contains("--intel") {
             let pro = demoFans == 6, g = 1_073_741_824.0
             m.efficiencyCores = 0
+            m.battery = pro ? nil : BatteryInfo(charge: 64, health: 76, capacity: (5434, 7150), cycles: 687, designCycles: 1000, charging: true,
+                                                plugged: true, minutes: 71, temperature: 31, watts: 28.6, adapter: 45)
             m.diskName = L("Disk")
             m.chip = pro ? "Intel Xeon X5680" : "Intel Core i5-5250U"
             m.gpus = [pro ? GPUInfo(name: "AMD Radeon RX 580", usage: 46, memoryUsed: 2.9e9, memoryTotal: 8 * g, temperature: 58, clock: 1340)
@@ -70,7 +74,7 @@ enum Snapshot {
         }
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("panel.png"))
-        m.newVersion = "1.4.0"
+        m.newVersion = "1.5.0"
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("update.png"))
         m.newVersion = nil
@@ -92,6 +96,19 @@ enum Snapshot {
         }
         m.tab = 3
         fanShot("privacy")
+        m.tab = 4
+        fanShot("settings")
+        // The label on a dark and on a light menu bar, normal, high and very high.
+        for dark in [true, false] {
+            for (n, v) in [(30.0, 61.0, 48.0), (72, 61, 79), (94, 88, 93)].enumerated() {
+                let l = [Gauge.cpu.level(v.0, previous: 0), Gauge.memory.level(v.1, previous: 0), Gauge.temp.level(v.2, previous: 0)]
+                let i = LabelDrawer.image(cores: m.cores.map { min(100, $0 * v.0 / 30) }, cpu: v.0, ram: v.1, temp: v.2, levels: l, dark: dark)
+                let v = Image(nsImage: i).renderingMode(i.isTemplate ? .template : .original).foregroundColor(dark ? .white : .black)
+                save(v.padding(.horizontal, 10).padding(.vertical, 3).background(dark ? Color(white: 0.13) : Color(white: 0.93)),
+                     dir.appendingPathComponent("label-\(dark ? "dark" : "light")-\(n).png"))
+            }
+        }
+        if m.battery != nil { m.tab = 5; fanShot("battery") }
         m.tab = 2
         fanShot("auto")
         m.fan.askInstall = true; fanShot("install"); m.fan.askInstall = false

@@ -18,11 +18,7 @@ struct PrivacyView: View {
             row("desktopcomputer", L("Everything stays on your Mac"), L("Apps, processes and temperatures are read only to show them to you."))
             row("network", L("Only one connection"), L("At most once a day it asks GitHub for the latest version. GitHub sees your IP address, as with any web page. You can turn it off from the gear."))
             row("chevron.left.forwardslash.chevron.right", L("Open source"), L("Anyone can check it on GitHub."))
-            Button(action: done) {
-                Text(L("Got it")).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 28)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Palette.cpu.opacity(0.85))).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            CloseButton(action: done)
         }
     }
 

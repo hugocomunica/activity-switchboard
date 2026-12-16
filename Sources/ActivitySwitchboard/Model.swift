@@ -10,6 +10,7 @@ final class Monitor: ObservableObject {
     @Published var memory = MemoryInfo(used: 0, total: 1)
     @Published var disk = DiskInfo(free: 0, total: 1)
     @Published var temps: [Double?] = [nil, nil, nil, nil]
+    @Published var battery: BatteryInfo? = nil
     @Published var gpus: [GPUInfo] = []
     @Published var top: [TopProcess] = []
     @Published var netDown: [Double] = Array(repeating: 0, count: 40)
@@ -18,7 +19,7 @@ final class Monitor: ObservableObject {
     private let net = NetworkSampler()
     var onUpdate: (() -> Void)?
     var onResize: (() -> Void)?
-    @Published var tab = 0              // 0 Monitor, 1 Apps, 2 Fan, 3 Privacy (from the gear menu)
+    @Published var tab = 0              // 0 Monitor, 1 Apps, 2 Fan, 3 Privacy, 4 Settings (from the gear menu), 5 Battery
     @Published var newVersion: String? = nil     // on GitHub, if newer than this one
     @Published var processTab = 0       // 0 Open, 1 Background, 2 Unused, 3 Startup
     @Published var groups: [AppGroup] = []
@@ -47,6 +48,9 @@ final class Monitor: ObservableObject {
             if panelOpen { procSampler.reset(); _ = procSampler.sample(); refresh(full: true) }
         }
     }
+
+    /// Redraws the panel and the menu bar label.
+    func settingsChanged() { objectWillChange.send(); onUpdate?() }
 
     func checkVersion() {
         newVersion = Updates.available
@@ -82,6 +86,7 @@ final class Monitor: ObservableObject {
         if full || panelOpen || tick % 2 == 0 { temps = sensors.read() }
         if full || panelOpen {
             gpus = readGPUs()
+            battery = readBattery()
             // Cards that do not report their temperature have it in the SMC (the first one is the fastest).
             if !gpus.isEmpty, gpus[0].temperature == nil { gpus[0].temperature = temps[1] }
         }
