@@ -32,6 +32,8 @@ struct PanelView: View {
             header
             if monitor.tab == 0 {
                 rings
+                if monitor.chart == 0 { HistoryChart(title: L("CPU in the last hour"), points: monitor.history.cpu, color: Palette.cpu) }
+                if monitor.chart == 1 { HistoryChart(title: L("Memory in the last hour"), points: monitor.history.memory, color: Palette.ram) }
                 memorySection
                 coreSection
                 ForEach(monitor.gpus.indices, id: \.self) { gpuSection(monitor.gpus[$0]) }
@@ -130,14 +132,31 @@ struct PanelView: View {
         let m = monitor.memory, d = monitor.disk
         let diskUsed = d.total > 0 ? (d.total - d.free) / d.total * 100 : 0
         return HStack(spacing: 8) {
-            RingCard(label: "CPU", percent: monitor.cpu, color: Palette.cpu,
-                     detail: "", userSystem: (monitor.cpuUser, monitor.cpuSystem), secondary: monitor.cpuSystem, secondaryColor: Palette.hot)
-            RingCard(label: L("Memory"), percent: monitor.ramPercent, color: Palette.ram,
+            chartButton(0, RingCard(label: "CPU", percent: monitor.cpu, color: Palette.cpu,
+                     detail: "", userSystem: (monitor.cpuUser, monitor.cpuSystem), secondary: monitor.cpuSystem, secondaryColor: Palette.hot))
+            chartButton(1, RingCard(label: L("Memory"), percent: monitor.ramPercent, color: Palette.ram,
                      detail: L("%@ of %d GB", decimal(gb(m.used)), Int(gb(m.total).rounded())),
-                     secondary: m.compressed / m.total * 100, secondaryColor: Palette.ramCompressed)
+                     secondary: m.compressed / m.total * 100, secondaryColor: Palette.ramCompressed))
             RingCard(label: L("Disk"), percent: diskUsed, color: Palette.disk,
                      detail: L("%d GB free", Int(d.free / 1e9)))
         }
+    }
+
+    /// CPU and Memory open the last hour below the rings.
+    private func chartButton(_ i: Int, _ card: RingCard) -> some View {
+        Button {
+            monitor.chart = monitor.chart == i ? nil : i
+            monitor.onResize?()
+        } label: {
+            card.overlay(alignment: .topTrailing) {
+                Image(systemName: "chart.xyaxis.line").font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(monitor.chart == i ? Palette.down : Palette.sub.opacity(0.7)).padding(7)
+            }
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(monitor.chart == i ? Palette.down.opacity(0.7) : .clear, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(L("Show the last hour"))
     }
 
     private var memorySection: some View {
@@ -220,7 +239,7 @@ struct PanelView: View {
                     cell(L("Memory"), g.memoryTotal.map { L("%@ of %d GB", decimal(gb(m)), Int(gb($0).rounded())) } ?? memText(m),
                          m / (g.memoryTotal ?? monitor.memory.total), Palette.ram)
                 }
-                if let t = g.temperature { cell(L("Temperature"), "\(Int(t.rounded())) °C", t / 105, Palette.temp(t)) }
+                if let t = g.temperature { cell(L("Temperature"), Units.text(t), t / 105, Palette.temp(t)) }
                 if let c = g.clock { cell(L("Clock"), "\(Int(c)) MHz", nil, Palette.cpu) }
             }
         }
@@ -250,7 +269,7 @@ struct PanelView: View {
                         ForEach(items, id: \.0) { name, v in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(name).font(.system(size: 10.5)).foregroundStyle(Palette.sub)
-                                Text("\(Int(v.rounded())) °C").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                Text(Units.text(v)).font(.system(size: 12, weight: .semibold).monospacedDigit())
                                 Bar(fraction: v / 105, color: Palette.temp(v))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -273,8 +292,8 @@ struct PanelView: View {
     private var topSection: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(L("Top processes")).font(.system(size: 12, weight: .semibold))
-            // Always six rows: the panel takes its height before the first processes arrive.
-            ForEach(0..<6, id: \.self) { i in
+            // Always the same rows: the panel takes its height before the first processes arrive.
+            ForEach(0..<monitor.topCount, id: \.self) { i in
                 let p = i < monitor.top.count ? monitor.top[i] : nil
                 HStack {
                     Text(p?.name ?? (i == 0 ? L("Measuring…") : " ")).lineLimit(1)

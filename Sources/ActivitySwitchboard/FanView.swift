@@ -47,7 +47,7 @@ struct FanView: View {
                 card(fan.fans.count > 1 ? fan.name(i, short: true) : L("Speed now"), f.silent ? "—" : rpmText(f.rpm), f.silent ? L("No signal") : L("rpm"),
                      f.rpm / f.max, Palette.down)
             }
-            if let t = monitor.temps[0] { card("CPU", "\(Int(t.rounded()))", "°C", t / 105, Palette.temp(t)) }
+            if let t = monitor.temps[0] { card("CPU", "\(Units.number(t))", Units.symbol, t / 105, Palette.temp(t)) }
         }
         if !fan.model.isEmpty { note(fan.model) }
     }

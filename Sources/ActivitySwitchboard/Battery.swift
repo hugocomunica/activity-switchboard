@@ -68,7 +68,7 @@ struct BatteryView: View {
                 line(L("Condition"), b.service ? L("Service recommended") : L("Normal"), b.service ? Palette.hot : Palette.ok)
                 if let c = b.cycles { line(L("Charge cycles"), b.designCycles.map { L("%d of %d", c, $0) } ?? "\(c)") }
                 if let c = b.capacity { line(L("Capacity"), L("%@ of %@ mAh", rpmText(c.full), rpmText(c.design))) }
-                if let t = b.temperature { line(L("Temperature"), "\(Int(t.rounded())) °C") }
+                if let t = b.temperature { line(L("Temperature"), Units.text(t)) }
                 if abs(b.watts) >= 0.1 { line(b.watts > 0 ? L("Charging power") : L("Power in use"), "\(decimal(abs(b.watts))) W") }
                 if let w = b.adapter { line(L("Charger"), "\(w) W") }
             }

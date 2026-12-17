@@ -74,7 +74,14 @@ enum Snapshot {
         }
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("panel.png"))
-        m.newVersion = "1.5.0"
+        if args.contains("--demo") { m.history.fillDemo() }
+        for (i, name) in ["cpu", "memory"].enumerated() {
+            m.chart = i
+            save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
+                 dir.appendingPathComponent("chart-\(name).png"))
+        }
+        m.chart = nil
+        m.newVersion = "1.6.0"
         save(PanelView(monitor: m).background(Color(red: 0.13, green: 0.13, blue: 0.16)).environment(\.colorScheme, .dark),
              dir.appendingPathComponent("update.png"))
         m.newVersion = nil
@@ -109,6 +116,15 @@ enum Snapshot {
             }
         }
         if m.battery != nil { m.tab = 5; fanShot("battery") }
+        // Other orders and units, then back to what the user had.
+        let order = BarItem.order, f = Units.fahrenheit
+        for (n, o) in [[BarItem.cpu, .temp, .ram, .cores], [.temp, .cpu, .ram, .cores], [.cores, .cpu, .ram, .temp]].enumerated() {
+            BarItem.order = o; Units.fahrenheit = n == 1
+            let i = LabelDrawer.image(cores: m.cores, cpu: 72, ram: 61, temp: 79, levels: [1, 0, 1], dark: true)
+            save(Image(nsImage: i).padding(.horizontal, 10).padding(.vertical, 3).background(Color(white: 0.13)),
+                 dir.appendingPathComponent("label-order-\(n).png"))
+        }
+        BarItem.order = order; Units.fahrenheit = f
         m.tab = 2
         fanShot("auto")
         m.fan.askInstall = true; fanShot("install"); m.fan.askInstall = false

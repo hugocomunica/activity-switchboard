@@ -7,6 +7,7 @@ enum Updates {
     static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     static let repo = URL(string: "https://github.com/hugocomunica/activity-switchboard")!
     static let download = URL(string: "https://github.com/hugocomunica/activity-switchboard/releases/latest")!
+    static let donate = URL(string: "https://paypal.me/activityswitchboard")!
     private static let api = URL(string: "https://api.github.com/repos/hugocomunica/activity-switchboard/releases/latest")!
     private static let store = UserDefaults.standard
 

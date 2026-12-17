@@ -4,7 +4,7 @@
 
 [English](README.md) · **Español**
 
-[![Descargas](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=descargas&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases)
+[![Descargas](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=descargas&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases) [![Invítanos a un café](https://img.shields.io/badge/inv%C3%ADtanos%20a%20un%20caf%C3%A9-PayPal-FFD60A?logo=paypal&logoColor=black)](https://paypal.me/activityswitchboard)
 
 Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple o Intel. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
 
@@ -34,6 +34,8 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 La app también lo explica: abre el engranaje y elige **Privacidad**.
 
+El botón **Invítanos a un café** de Configuración solo abre PayPal en tu navegador.
+
 No hace falta que te fíes de nuestra palabra: el código es abierto y la única conexión está en [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
 
 ## Qué hace
@@ -46,6 +48,12 @@ No hace falta que te fíes de nuestra palabra: el código es abierto y la única
 - **Actualizaciones:** la versión está al pie del panel y se convierte en un enlace para actualizar cuando hay una nueva. No descarga nada por su cuenta.
 - **Ligera:** unos 15 MB de memoria y un 0,4 % de un núcleo con el panel cerrado, medido en un M2, y 5 MB y un 0,1 % en los dos Mac Intel probados. Con el panel abierto usa unos 30 MB (de 11 a 14 MB en Intel); un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
 - **Idiomas:** español, inglés, francés, alemán, italiano, portugués y chino (simplificado y tradicional). Sigue el idioma del Mac.
+
+## Qué cambia en la 1.5
+
+- Al pulsar el círculo de CPU o de Memoria sale la última hora, con su pico. Se guarda solo en memoria, nunca en el disco.
+- Configuración: qué sale en la barra de menús y en qué orden, los límites del amarillo y el rojo con marcadores que se arrastran, las filas de Lo que más consume, cada cuánto se actualiza (1, 2 o 5 s) y °C o °F.
+- Un botón **Invítanos a un café**. La app es gratis y lo seguirá siendo.
 
 ## Qué cambia en la 1.4
 

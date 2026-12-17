@@ -29,6 +29,13 @@ final class Monitor: ObservableObject {
     @Published var inactive: [AppGroup] = []
     let grouper = ProcessGrouper()
     let fan = FanController()
+    let history = History()
+    @Published var chart: Int? = nil    // the last hour under the rings: 0 CPU, 1 memory
+    /// How many rows "Top processes" shows, chosen in Settings.
+    var topCount: Int {
+        get { min(15, max(1, UserDefaults.standard.object(forKey: "topCount") as? Int ?? 6)) }
+        set { UserDefaults.standard.set(min(15, max(1, newValue)), forKey: "topCount"); objectWillChange.send() }
+    }
 
     var efficiencyCores: Int
     var diskName = isAppleSilicon ? "SSD" : L("Disk")
@@ -50,7 +57,8 @@ final class Monitor: ObservableObject {
     }
 
     /// Redraws the panel and the menu bar label.
-    func settingsChanged() { objectWillChange.send(); onUpdate?() }
+    func settingsChanged() { objectWillChange.send(); settingsStamp += 1; onUpdate?() }
+    var settingsStamp = 0
 
     func checkVersion() {
         newVersion = Updates.available
@@ -67,13 +75,15 @@ final class Monitor: ObservableObject {
         schedule()
     }
 
-    /// Every 2 s with the panel open, every 5 s when only the menu bar label needs the data.
+    func reschedule() { schedule() }
+
+    /// Every 2 s with the panel open (1, 2 or 5 s in Settings), every 5 s when only the menu bar label needs the data.
     private func schedule() {
         timer?.invalidate()
-        let t = Timer(timeInterval: panelOpen ? 2 : 5, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: panelOpen ? Refresh.open : Refresh.closed, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh(full: false) }
         }
-        t.tolerance = panelOpen ? 0.5 : 1 // lets macOS coalesce wake-ups and save energy
+        t.tolerance = panelOpen ? Refresh.open / 4 : 1 // lets macOS coalesce wake-ups and save energy
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
@@ -83,6 +93,7 @@ final class Monitor: ObservableObject {
         let c = cpuSampler.sample()
         if !c.isEmpty { cores = c; cpu = c.reduce(0, +) / Double(c.count); cpuUser = cpuSampler.user; cpuSystem = cpuSampler.system }
         memory = memoryInfo()
+        if !Snapshot.active, !c.isEmpty { history.add(cpu: cpu, memory: ramPercent) }
         if full || panelOpen || tick % 2 == 0 { temps = sensors.read() }
         if full || panelOpen {
             gpus = readGPUs()
@@ -95,7 +106,7 @@ final class Monitor: ObservableObject {
         netDown = Array(netDown.dropFirst()) + [n.down]
         netUp = Array(netUp.dropFirst()) + [n.up]
         if panelOpen {
-            top = procSampler.sample(limit: 6)
+            top = procSampler.sample(limit: topCount)
             groups = grouper.groups(from: procSampler.lastRecords)
             inactive = ProcessGrouper.inactive(groups)
         }

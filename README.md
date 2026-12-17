@@ -4,7 +4,7 @@
 
 **English** · [Español](README.es.md)
 
-[![Downloads](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=downloads&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases)
+[![Downloads](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=downloads&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases) [![Buy us a coffee](https://img.shields.io/badge/buy%20us%20a%20coffee-PayPal-FFD60A?logo=paypal&logoColor=black)](https://paypal.me/activityswitchboard)
 
 A very light system monitor for the macOS menu bar, for Macs with Apple silicon or Intel. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
 
@@ -34,6 +34,8 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 
 The app explains this too: open the gear menu and choose **Privacy**.
 
+The **Buy us a coffee** button in Settings only opens PayPal in your browser.
+
 You do not have to take our word for it: the code is open, and the only connection is in [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
 
 ## Features
@@ -46,6 +48,12 @@ You do not have to take our word for it: the code is open, and the only connecti
 - **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
 - **Light:** about 15 MB of memory and 0.4 % of one core with the panel closed, measured on an M2, and 5 MB and 0.1 % on the two Intel Macs tested. While the panel is open it uses about 30 MB (11 to 14 MB on Intel); a minute after you close it, the app restarts itself in the background to give that memory back.
 - **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+
+## What changed in 1.5
+
+- Click the CPU or Memory ring to see the last hour, with its peak. It is kept in memory only, never on disk.
+- Settings: what the menu bar shows and in which order, the yellow and red limits with markers you drag, the rows of Top processes, how often it updates (1, 2 or 5 s) and °C or °F.
+- A **Buy us a coffee** button. The app is free and will stay free.
 
 ## What changed in 1.4
 

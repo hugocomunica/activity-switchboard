@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             c.createsNewApplicationInstance = true
             c.activates = false
             c.addsToRecentItems = false
-            c.environment = self.monitor.grouper.savedState()
+            c.environment = self.monitor.grouper.savedState().merging(self.monitor.history.saved()) { a, _ in a }
             NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: c) { [weak self] new, _ in
                 // Leave the new icon time to appear, so the menu bar is never empty.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         levels = zip(Gauge.allCases, zip(values, levels)).map { $0.level($1.0, previous: $1.1) }
         let dark = statusItem.button?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) != .aqua
         let now = bars.map { Int(($0 / 12.5).rounded()) }
-            + [monitor.cpu, monitor.ramPercent, monitor.temps[0] ?? -1].map { Int($0.rounded()) } + levels + [dark ? 1 : 0]
+            + [monitor.cpu, monitor.ramPercent, monitor.temps[0] ?? -1].map { Int($0.rounded()) } + levels + [dark ? 1 : 0, monitor.settingsStamp]
         guard now != drawn else { return }
         drawn = now
         statusItem.button?.image = LabelDrawer.image(cores: bars, cpu: monitor.cpu,
@@ -178,6 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         host = nil
         statusItem.button?.highlight(false)
         monitor.panelOpen = false
+        monitor.chart = nil
         scheduleRestart()
     }
 }
@@ -195,32 +196,50 @@ enum LabelDrawer {
 
     static func image(cores: [Double], cpu: Double, ram: Double, temp: Double?, levels: [Int] = [0, 0, 0], dark: Bool = true) -> NSImage {
         let plain = levels.allSatisfy { $0 == 0 }, base: NSColor = plain || !dark ? .black : .white
-        var stats = [("CPU", "\(Int(cpu.rounded()))%"), ("RAM", "\(Int(ram.rounded()))%")]
-        if let temp { stats.append(("TEMP", "\(Int(temp.rounded()))°")) }
+        // Figures in the order chosen in Settings, with the colour level of each one.
+        let items = BarItem.visible
+        var stats: [(String, String, Int)] = []
+        for item in items {
+            switch item {
+            case .cpu: stats.append(("CPU", "\(Int(cpu.rounded()))%", levels[0]))
+            case .ram: stats.append(("RAM", "\(Int(ram.rounded()))%", levels[1]))
+            case .temp: if let temp { stats.append(("TEMP", "\(Units.number(temp))°", levels[2])) }
+            case .cores: break
+            }
+        }
+        let showCores = items.contains(.cores)
+        let before = items.firstIndex(of: .cores).map { i in items[..<i].filter { $0 != .temp || temp != nil }.count } ?? 0
         let titleAttr: [NSAttributedString.Key: Any] = [.font: small, .foregroundColor: base.withAlphaComponent(0.7)]
         let valueAttr: [NSAttributedString.Key: Any] = [.font: big, .foregroundColor: base]
         let widths = stats.map { max(($0.0 as NSString).size(withAttributes: titleAttr).width,
                                      ($0.1 as NSString).size(withAttributes: valueAttr).width) }
-        let barsW = CGFloat(cores.count) * 3.5
-        let width = 2 + barsW + widths.reduce(0) { $0 + 7 + ceil($1) } + 2
+        let barsW = showCores ? CGFloat(cores.count) * 3.5 - 1.5 : 0
+        let parts = stats.count + (showCores ? 1 : 0)
+        let width = 2 + barsW + widths.reduce(0) { $0 + ceil($1) } + 7 * CGFloat(max(0, parts - 1)) + 2
         let h: CGFloat = 22
 
         let img = NSImage(size: NSSize(width: width, height: h), flipped: false) { _ in
             base.setFill()
             var x: CGFloat = 2
-            for c in cores {
-                let bh = max(2, CGFloat(c) / 100 * 14)
-                NSBezierPath(roundedRect: NSRect(x: x, y: 4, width: 2, height: bh), xRadius: 0.75, yRadius: 0.75).fill()
-                x += 3.5
+            func drawCores() {
+                if x > 2 { x += 7 }
+                for c in cores {
+                    let bh = max(2, CGFloat(c) / 100 * 14)
+                    NSBezierPath(roundedRect: NSRect(x: x, y: 4, width: 2, height: bh), xRadius: 0.75, yRadius: 0.75).fill()
+                    x += 3.5
+                }
+                x -= 1.5
             }
             for (i, s) in stats.enumerated() {
-                x += 7
+                if showCores, i == before { drawCores() }
+                if x > 2 { x += 7 }
                 var t = titleAttr, v = valueAttr
-                if levels[i] > 0 { t[.foregroundColor] = color(levels[i], dark: dark); v[.foregroundColor] = t[.foregroundColor] }
+                if s.2 > 0 { t[.foregroundColor] = color(s.2, dark: dark); v[.foregroundColor] = t[.foregroundColor] }
                 (s.0 as NSString).draw(at: NSPoint(x: x, y: 11.5), withAttributes: t)
                 (s.1 as NSString).draw(at: NSPoint(x: x, y: -0.5), withAttributes: v)
                 x += ceil(widths[i])
             }
+            if showCores, before >= stats.count { drawCores() }
             return true
         }
         img.isTemplate = plain
