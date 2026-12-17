@@ -19,8 +19,10 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 *Las cifras y los nombres de las apps de las imágenes son de ejemplo.*
 
 <p align="center">
+  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-1.5-es.mp4"><img src="docs/demo-1.5-es.gif" width="270" alt="Versión 1.5: la última hora de tu Mac y una barra de menús a tu gusto"></a>
+  &nbsp;&nbsp;
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-es.mp4"><img src="docs/demo-es.gif" width="320" alt="Demostración corta: la barra de menús, las pestañas Monitor y Apps y la barra del ventilador"></a><br>
-  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-es.mp4">Descargar el vídeo con sonido (25 s)</a>
+  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-es.mp4">Descargar el vídeo con sonido (25 s)</a> · <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-1.5-es.mp4">Lo nuevo de la 1.5, con sonido (13 s)</a>
 </p>
 
 ## Privacidad

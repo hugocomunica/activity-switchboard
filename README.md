@@ -19,8 +19,10 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 *All figures and app names in the pictures are sample data.*
 
 <p align="center">
+  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-1.5.mp4"><img src="docs/demo-1.5.gif" width="270" alt="Version 1.5: the last hour of your Mac and a menu bar you can customize"></a>
+  &nbsp;&nbsp;
   <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4"><img src="docs/demo.gif" width="320" alt="Short demo: the menu bar label, the Monitor and Apps tabs and the fan slider"></a><br>
-  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4">Download the video with sound (26 s)</a>
+  <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo.mp4">Download the video with sound (26 s)</a> · <a href="https://github.com/hugocomunica/activity-switchboard/raw/main/docs/promo-1.5.mp4">What is new in 1.5, with sound (13 s)</a>
 </p>
 
 ## Privacy
