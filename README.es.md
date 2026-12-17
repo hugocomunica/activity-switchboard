@@ -4,7 +4,7 @@
 
 [English](README.md) · **Español**
 
-[![Descargas](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=descargas&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases) [![Invítanos a un café](https://img.shields.io/badge/inv%C3%ADtanos%20a%20un%20caf%C3%A9-PayPal-FFD60A?logo=paypal&logoColor=black)](https://paypal.me/activityswitchboard)
+[![Descargas](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=descargas&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases) [![Invítanos a un café](https://img.shields.io/badge/inv%C3%ADtanos%20a%20un%20caf%C3%A9-PayPal-FFD60A?logo=paypal&logoColor=black)](https://paypal.me/activityswitchboard) [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/hugocomunica)
 
 Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con chip de Apple o Intel. Enseña CPU, memoria y temperatura de un vistazo, ayuda a cerrar lo que no usas y permite elegir la velocidad del ventilador.
 
@@ -34,7 +34,7 @@ Un monitor de sistema muy ligero para la barra de menús de macOS, para Macs con
 
 La app también lo explica: abre el engranaje y elige **Privacidad**.
 
-El botón **Invítanos a un café** de Configuración solo abre PayPal en tu navegador.
+El botón **Invítanos a un café** de Configuración solo abre PayPal en tu navegador. También puedes apoyar el proyecto en [Ko-fi](https://ko-fi.com/hugocomunica).
 
 No hace falta que te fíes de nuestra palabra: el código es abierto y la única conexión está en [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
 

@@ -4,7 +4,7 @@
 
 **English** · [Español](README.es.md)
 
-[![Downloads](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=downloads&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases) [![Buy us a coffee](https://img.shields.io/badge/buy%20us%20a%20coffee-PayPal-FFD60A?logo=paypal&logoColor=black)](https://paypal.me/activityswitchboard)
+[![Downloads](https://img.shields.io/github/downloads/hugocomunica/activity-switchboard/total?label=downloads&color=30D158)](https://github.com/hugocomunica/activity-switchboard/releases) [![Buy us a coffee](https://img.shields.io/badge/buy%20us%20a%20coffee-PayPal-FFD60A?logo=paypal&logoColor=black)](https://paypal.me/activityswitchboard) [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/hugocomunica)
 
 A very light system monitor for the macOS menu bar, for Macs with Apple silicon or Intel. It shows CPU, memory and temperature at a glance, helps you close what you are not using, and lets you set the fan speed.
 
@@ -34,7 +34,7 @@ A very light system monitor for the macOS menu bar, for Macs with Apple silicon 
 
 The app explains this too: open the gear menu and choose **Privacy**.
 
-The **Buy us a coffee** button in Settings only opens PayPal in your browser.
+The **Buy us a coffee** button in Settings only opens PayPal in your browser. You can also support the project on [Ko-fi](https://ko-fi.com/hugocomunica).
 
 You do not have to take our word for it: the code is open, and the only connection is in [`Updates.swift`](Sources/ActivitySwitchboard/Updates.swift).
 
