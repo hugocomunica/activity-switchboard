@@ -14,6 +14,11 @@ enum Snapshot {
         let demoFans = option("--fans").flatMap { Int($0) } ?? 1
         let dir = URL(fileURLWithPath: args[i + 1])
         active = true
+        // Pictures must not change the user's own settings: put them back as they were on exit.
+        let domain = Bundle.main.bundleIdentifier ?? "app.activityswitchboard"
+        let saved = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
+        atexit_b { UserDefaults.standard.setPersistentDomain(saved, forName: domain); UserDefaults.standard.synchronize() }
+        // Draw at a larger size for print or video: SNAPSHOT_SCALE=4
         let m = Monitor()
         if let model = option("--model") { m.fan.model = model }
         m.panelOpen = true
@@ -163,7 +168,7 @@ enum Snapshot {
             try? rep.representation(using: .png, properties: [:])?.write(to: url)
             return
         }
-        let r = ImageRenderer(content: v); r.scale = 2
+        let r = ImageRenderer(content: v); r.scale = Double(ProcessInfo.processInfo.environment["SNAPSHOT_SCALE"] ?? "") ?? 2
         guard let cg = r.cgImage else { return }
         let rep = NSBitmapImageRep(cgImage: cg)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)

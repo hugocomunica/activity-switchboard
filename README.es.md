@@ -49,7 +49,7 @@ No hace falta que te fíes de nuestra palabra: el código es abierto y la única
 - **Batería:** en los portátiles, carga, salud respecto a su capacidad original, ciclos de carga, temperatura y potencia.
 - **Actualizaciones:** la versión está al pie del panel y se convierte en un enlace para actualizar cuando hay una nueva. No descarga nada por su cuenta.
 - **Ligera:** unos 15 MB de memoria y un 0,4 % de un núcleo con el panel cerrado, medido en un M2, y 5 MB y un 0,1 % en los dos Mac Intel probados. Con el panel abierto usa unos 30 MB (de 11 a 14 MB en Intel); un minuto después de cerrarlo, la app se reinicia sola en segundo plano para devolver esa memoria.
-- **Idiomas:** español, inglés, francés, alemán, italiano, portugués y chino (simplificado y tradicional). Sigue el idioma del Mac.
+- **Idiomas:** español, inglés, francés, alemán, italiano, portugués, chino (simplificado y tradicional) y ruso. Sigue el idioma del Mac.
 
 ## Qué cambia en la 1.5
 

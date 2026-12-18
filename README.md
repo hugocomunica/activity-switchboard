@@ -49,7 +49,7 @@ You do not have to take our word for it: the code is open, and the only connecti
 - **Battery:** on laptops, charge, health compared with its original capacity, charge cycles, temperature and power.
 - **Updates:** the version is at the bottom of the panel, and it turns into an Update link when there is a new one. Nothing is downloaded by itself.
 - **Light:** about 15 MB of memory and 0.4 % of one core with the panel closed, measured on an M2, and 5 MB and 0.1 % on the two Intel Macs tested. While the panel is open it uses about 30 MB (11 to 14 MB on Intel); a minute after you close it, the app restarts itself in the background to give that memory back.
-- **Languages:** English, Spanish, French, German, Italian, Portuguese and Chinese (Simplified and Traditional). It follows the language of your Mac.
+- **Languages:** English, Spanish, French, German, Italian, Portuguese, Chinese (Simplified and Traditional) and Russian. It follows the language of your Mac.
 
 ## What changed in 1.5
 
