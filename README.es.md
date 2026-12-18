@@ -55,6 +55,7 @@ No hace falta que te fíes de nuestra palabra: el código es abierto y la única
 
 - Al pulsar el círculo de CPU o de Memoria sale la última hora, con su pico. Se guarda solo en memoria, nunca en el disco.
 - Configuración: qué sale en la barra de menús y en qué orden, los límites del amarillo y el rojo con marcadores que se arrastran, las filas de Lo que más consume, cada cuánto se actualiza (1, 2 o 5 s) y °C o °F.
+- La app también está en ruso.
 - Un botón **Invítanos a un café**. La app es gratis y lo seguirá siendo.
 
 ## Qué cambia en la 1.4

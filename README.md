@@ -55,6 +55,7 @@ You do not have to take our word for it: the code is open, and the only connecti
 
 - Click the CPU or Memory ring to see the last hour, with its peak. It is kept in memory only, never on disk.
 - Settings: what the menu bar shows and in which order, the yellow and red limits with markers you drag, the rows of Top processes, how often it updates (1, 2 or 5 s) and °C or °F.
+- The app is also in Russian.
 - A **Buy us a coffee** button. The app is free and will stay free.
 
 ## What changed in 1.4
